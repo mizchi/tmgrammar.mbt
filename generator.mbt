@@ -4,288 +4,366 @@
 ///|
 /// Generate JavaScript regex pattern from AST
 pub fn generate(regex : Regex, target : Target) -> RegExpDetails {
-  let pattern = generate_node(regex.pattern, target)
+  let buf = StringBuilder::new()
+  generate_node_to_buf(regex.pattern, target, buf)
+  let pattern = buf.to_string()
   let flags = generate_flags(regex.flags, target)
   { pattern, flags }
 }
 
 ///|
-/// Generate pattern string from a node
-fn generate_node(node : Node, target : Target) -> String {
+/// Generate pattern string from a node (buffer version for performance)
+fn generate_node_to_buf(
+  node : Node,
+  target : Target,
+  buf : StringBuilder,
+) -> Unit {
   match node {
     Pattern(alts) =>
       if alts.length() == 1 {
-        generate_node(alts[0], target)
+        generate_node_to_buf(alts[0], target, buf)
       } else {
-        alts.map(fn(alt) { generate_node(alt, target) }).join("|")
+        for i, alt in alts {
+          if i > 0 {
+            buf.write_char('|')
+          }
+          generate_node_to_buf(alt, target, buf)
+        }
       }
-    Alternative(nodes) => nodes.map(fn(n) { generate_node(n, target) }).join("")
+    Alternative(nodes) =>
+      for n in nodes {
+        generate_node_to_buf(n, target, buf)
+      }
     Group(kind, contents) => {
-      let content = contents.map(fn(n) { generate_node(n, target) }).join("")
       match kind {
-        Capturing(None) => "(\{content})"
-        Capturing(Some(name)) => "(?<\{name}>\{content})"
-        NonCapturing => "(?:\{content})"
+        Capturing(None) => buf.write_char('(')
+        Capturing(Some(name)) => {
+          buf.write_string("(?<")
+          buf.write_string(name)
+          buf.write_char('>')
+        }
+        NonCapturing => buf.write_string("(?:")
         Atomic =>
-          // Atomic groups: ES2025 supports (?> natively, earlier versions need workaround
           match target {
-            ES2025 => "(?>\{content})"
-            _ => "(?:\{content})" // Simplified: treat as non-capturing
+            ES2025 => buf.write_string("(?>")
+            _ => buf.write_string("(?:")
           }
       }
-    }
-    Character(c) => escape_char(c)
-    CharacterEscape(cp) => format_codepoint(cp)
-    CharacterClass(negated, elements) => {
-      let inner = elements
-        .map(fn(e) { generate_char_class_element(e, target) })
-        .join("")
-      if negated {
-        "[^\{inner}]"
-      } else {
-        "[\{inner}]"
+      for n in contents {
+        generate_node_to_buf(n, target, buf)
       }
+      buf.write_char(')')
     }
-    CharacterSet(kind) => generate_character_set(kind)
+    Character(c) => write_escaped_char(c, buf)
+    CharacterEscape(cp) => write_codepoint(cp, buf)
+    CharacterClass(negated, elements) => {
+      if negated {
+        buf.write_string("[^")
+      } else {
+        buf.write_char('[')
+      }
+      for e in elements {
+        generate_char_class_element_to_buf(e, target, buf)
+      }
+      buf.write_char(']')
+    }
+    CharacterSet(kind) => write_character_set(kind, buf)
     Node::UnicodeProperty(_, value, negated) =>
       if negated {
-        "\\P{\{value}}"
+        buf.write_string("\\P{")
+        buf.write_string(value)
+        buf.write_char('}')
       } else {
-        "\\p{\{value}}"
+        buf.write_string("\\p{")
+        buf.write_string(value)
+        buf.write_char('}')
       }
     Node::PosixClass(name, negated) =>
-      // Convert POSIX to Unicode property
-      posix_to_unicode(name, negated)
+      buf.write_string(posix_to_unicode(name, negated))
     Quantified(inner, q) => {
-      let inner_str = generate_node(inner, target)
-      let quant = generate_quantifier(q)
-      "\{inner_str}\{quant}"
+      generate_node_to_buf(inner, target, buf)
+      write_quantifier(q, buf)
     }
     Backreference(kind) =>
       match kind {
-        BackreferenceKind::Number(n) => "\\\{n}"
-        BackreferenceKind::Name(name) => "\\k<\{name}>"
-        BackreferenceKind::Relative(n) =>
-          // Relative backrefs not directly supported in JS
-          "\\\{n}" // Simplified
+        BackreferenceKind::Number(n) => {
+          buf.write_char('\\')
+          buf.write_string(n.to_string())
+        }
+        BackreferenceKind::Name(name) => {
+          buf.write_string("\\k<")
+          buf.write_string(name)
+          buf.write_char('>')
+        }
+        BackreferenceKind::Relative(n) => {
+          buf.write_char('\\')
+          buf.write_string(n.to_string())
+        }
       }
     Subroutine(kind) =>
-      // Subroutines need to be expanded by transformer
       match kind {
-        SubroutineKind::Number(n) => "(?:\\g<\{n}>)" // Placeholder
-        SubroutineKind::Name(name) => "(?:\\g<\{name}>)" // Placeholder
-        SubroutineKind::Relative(_) => "(?:)" // Placeholder
-        SubroutineKind::Recursion => "(?:)" // Placeholder
+        SubroutineKind::Number(n) => {
+          buf.write_string("(?:\\g<")
+          buf.write_string(n.to_string())
+          buf.write_string(">)")
+        }
+        SubroutineKind::Name(name) => {
+          buf.write_string("(?:\\g<")
+          buf.write_string(name)
+          buf.write_string(">)")
+        }
+        SubroutineKind::Relative(_) => buf.write_string("(?:)")
+        SubroutineKind::Recursion => buf.write_string("(?:)")
       }
-    Assertion(kind) => generate_assertion(kind)
+    Assertion(kind) => write_assertion(kind, buf)
     LookaroundAssertion(kind, contents) => {
-      let content = contents.map(fn(n) { generate_node(n, target) }).join("")
       match kind {
-        LookaroundKind::Lookahead => "(?=\{content})"
-        NegativeLookahead => "(?!\{content})"
-        LookaroundKind::Lookbehind => "(?<=\{content})"
-        NegativeLookbehind => "(?<!\{content})"
+        LookaroundKind::Lookahead => buf.write_string("(?=")
+        NegativeLookahead => buf.write_string("(?!")
+        LookaroundKind::Lookbehind => buf.write_string("(?<=")
+        NegativeLookbehind => buf.write_string("(?<!")
       }
+      for n in contents {
+        generate_node_to_buf(n, target, buf)
+      }
+      buf.write_char(')')
     }
     AbsenceFunction(contents) => {
-      // (?~pattern) -> (?:(?:(?!pattern)\p{Any})*)
-      let content = contents.map(fn(n) { generate_node(n, target) }).join("")
-      "(?:(?:(?!\{content})\\p{Any})*)"
+      buf.write_string("(?:(?:(?!")
+      for n in contents {
+        generate_node_to_buf(n, target, buf)
+      }
+      buf.write_string(")\\p{Any})*)")
     }
     Directive(kind) =>
       match kind {
-        DirectiveKind::Flags(_) => "" // Inline flags handled at top level
+        DirectiveKind::Flags(_) => () // Inline flags handled at top level
         FlagsScoped(_, contents) =>
-          // Scoped flags: ES2025 supports (?flags:...) natively
-          contents.map(fn(n) { generate_node(n, target) }).join("")
+          for n in contents {
+            generate_node_to_buf(n, target, buf)
+          }
       }
-    Keep => "" // \K not directly supported in JS
+    Keep => () // \K not directly supported in JS
     Disjunction(alts) =>
-      alts.map(fn(alt) { generate_node(alt, target) }).join("|")
+      for i, alt in alts {
+        if i > 0 {
+          buf.write_char('|')
+        }
+        generate_node_to_buf(alt, target, buf)
+      }
   }
 }
 
 ///|
-/// Generate character class element
-fn generate_char_class_element(
+/// Generate character class element to buffer
+fn generate_char_class_element_to_buf(
   elem : CharacterClassElement,
   target : Target,
-) -> String {
+  buf : StringBuilder,
+) -> Unit {
   match elem {
-    CharacterClassElement::Single(c) => escape_char_in_class(c)
-    CharacterClassElement::SingleEscape(cp) => format_codepoint(cp)
+    CharacterClassElement::Single(c) => write_escaped_char_in_class(c, buf)
+    CharacterClassElement::SingleEscape(cp) => write_codepoint(cp, buf)
     CharacterClassElement::Range(start, end) => {
-      // Range separator - is not escaped between start and end
-      let start_str = escape_char_in_class(start)
-      let end_str = escape_char_in_class(end)
-      "\{start_str}-\{end_str}"
+      write_escaped_char_in_class(start, buf)
+      buf.write_char('-')
+      write_escaped_char_in_class(end, buf)
     }
-    CharacterClassElement::RangeEscape(start_cp, end_cp) =>
-      "\{format_codepoint(start_cp)}-\{format_codepoint(end_cp)}"
-    CharacterClassElement::Nested(negated, elems) => {
-      let inner = elems
-        .map(fn(e) { generate_char_class_element(e, target) })
-        .join("")
+    CharacterClassElement::RangeEscape(start_cp, end_cp) => {
+      write_codepoint(start_cp, buf)
+      buf.write_char('-')
+      write_codepoint(end_cp, buf)
+    }
+    CharacterClassElement::Nested(negated, elems) =>
       match target {
-        ES2024 | ES2025 =>
-          // ES2024+ supports nested classes
+        ES2024 | ES2025 => {
           if negated {
-            "[^\{inner}]"
+            buf.write_string("[^")
           } else {
-            "[\{inner}]"
+            buf.write_char('[')
           }
+          for e in elems {
+            generate_char_class_element_to_buf(e, target, buf)
+          }
+          buf.write_char(']')
+        }
         ES2018 =>
-          // Flatten nested class for ES2018
-          inner
+          for e in elems {
+            generate_char_class_element_to_buf(e, target, buf)
+          }
       }
-    }
-    CharacterClassElement::CharacterSet(kind) => generate_character_set(kind)
+    CharacterClassElement::CharacterSet(kind) => write_character_set(kind, buf)
     CharacterClassElement::UnicodeProperty(_, value, negated) =>
       if negated {
-        "\\P{\{value}}"
+        buf.write_string("\\P{")
+        buf.write_string(value)
+        buf.write_char('}')
       } else {
-        "\\p{\{value}}"
+        buf.write_string("\\p{")
+        buf.write_string(value)
+        buf.write_char('}')
       }
     CharacterClassElement::PosixClass(name, _) =>
-      // POSIX classes inside character class
-      match name {
-        "digit" => "0-9"
-        "lower" => "a-z"
-        "upper" => "A-Z"
-        "alpha" => "a-zA-Z"
-        "alnum" => "a-zA-Z0-9"
-        "word" => "a-zA-Z0-9_"
-        "space" => " \\t\\n\\r\\f\\v"
-        "xdigit" => "0-9A-Fa-f"
-        _ => ""
-      }
-    CharacterClassElement::Intersection(elems) => {
-      // && operator (ES2024+)
-      let parts = elems.map(fn(e) { generate_char_class_element(e, target) })
+      buf.write_string(
+        match name {
+          "digit" => "0-9"
+          "lower" => "a-z"
+          "upper" => "A-Z"
+          "alpha" => "a-zA-Z"
+          "alnum" => "a-zA-Z0-9"
+          "word" => "a-zA-Z0-9_"
+          "space" => " \\t\\n\\r\\f\\v"
+          "xdigit" => "0-9A-Fa-f"
+          _ => ""
+        },
+      )
+    CharacterClassElement::Intersection(elems) =>
       match target {
-        ES2024 | ES2025 => parts.join("&&")
-        ES2018 => if parts.length() > 0 { parts[0] } else { "" }
+        ES2024 | ES2025 =>
+          for i, e in elems {
+            if i > 0 {
+              buf.write_string("&&")
+            }
+            generate_char_class_element_to_buf(e, target, buf)
+          }
+        ES2018 =>
+          if elems.length() > 0 {
+            generate_char_class_element_to_buf(elems[0], target, buf)
+          }
       }
-    }
-    CharacterClassElement::Subtraction(elems) => {
-      // -- operator (ES2024+)
-      let parts = elems.map(fn(e) { generate_char_class_element(e, target) })
+    CharacterClassElement::Subtraction(elems) =>
       match target {
-        ES2024 | ES2025 => parts.join("--")
-        ES2018 => if parts.length() > 0 { parts[0] } else { "" }
+        ES2024 | ES2025 =>
+          for i, e in elems {
+            if i > 0 {
+              buf.write_string("--")
+            }
+            generate_char_class_element_to_buf(e, target, buf)
+          }
+        ES2018 =>
+          if elems.length() > 0 {
+            generate_char_class_element_to_buf(elems[0], target, buf)
+          }
       }
+  }
+}
+
+///|
+/// Write character set pattern to buffer
+fn write_character_set(kind : CharacterSetKind, buf : StringBuilder) -> Unit {
+  buf.write_string(
+    match kind {
+      Digit(negated) => if negated { "\\D" } else { "\\d" }
+      Word(negated) => if negated { "\\W" } else { "\\w" }
+      Space(negated) => if negated { "\\S" } else { "\\s" }
+      HorizontalSpace(negated) =>
+        if negated {
+          "[^\\t\\p{Zs}]"
+        } else {
+          "[\\t\\p{Zs}]"
+        }
+      VerticalSpace(negated) =>
+        if negated {
+          "[^\\n\\r\\x0B\\f\\u0085\\u2028\\u2029]"
+        } else {
+          "[\\n\\r\\x0B\\f\\u0085\\u2028\\u2029]"
+        }
+      CharacterSetKind::Newline =>
+        "(?:\\r\\n|[\\n\\r\\x0B\\f\\u0085\\u2028\\u2029])"
+      NotNewline => "[^\\n]"
+      Grapheme => "(?:\\P{M}\\p{M}*)"
+      CharacterSetKind::Any => "."
+    },
+  )
+}
+
+///|
+/// Write assertion to buffer
+fn write_assertion(kind : AssertionKind, buf : StringBuilder) -> Unit {
+  buf.write_string(
+    match kind {
+      AssertionKind::Start => "^"
+      AssertionKind::End => "$"
+      WordBoundary => "\\b"
+      NotWordBoundary => "\\B"
+      AssertionKind::StringStart => "^"
+      AssertionKind::StringEnd => "$"
+      StringEndBeforeNewline => "(?=\\n?$)"
+      SearchStart => ""
+    },
+  )
+}
+
+///|
+/// Write quantifier to buffer
+fn write_quantifier(q : Quantifier, buf : StringBuilder) -> Unit {
+  match (q.min, q.max) {
+    (0, None) => buf.write_char('*')
+    (1, None) => buf.write_char('+')
+    (0, Some(1)) => buf.write_char('?')
+    (n, None) => {
+      buf.write_char('{')
+      buf.write_string(n.to_string())
+      buf.write_string(",}")
+    }
+    (n, Some(m)) if n == m => {
+      buf.write_char('{')
+      buf.write_string(n.to_string())
+      buf.write_char('}')
+    }
+    (n, Some(m)) => {
+      buf.write_char('{')
+      buf.write_string(n.to_string())
+      buf.write_char(',')
+      buf.write_string(m.to_string())
+      buf.write_char('}')
     }
   }
-}
-
-///|
-/// Generate character set pattern
-fn generate_character_set(kind : CharacterSetKind) -> String {
-  match kind {
-    Digit(negated) => if negated { "\\D" } else { "\\d" }
-    Word(negated) => if negated { "\\W" } else { "\\w" }
-    Space(negated) => if negated { "\\S" } else { "\\s" }
-    HorizontalSpace(negated) =>
-      // \h -> horizontal whitespace
-      if negated {
-        "[^\\t\\p{Zs}]"
-      } else {
-        "[\\t\\p{Zs}]"
-      }
-    VerticalSpace(negated) =>
-      // \v -> vertical whitespace
-      if negated {
-        "[^\\n\\r\\x0B\\f\\u0085\\u2028\\u2029]"
-      } else {
-        "[\\n\\r\\x0B\\f\\u0085\\u2028\\u2029]"
-      }
-    CharacterSetKind::Newline =>
-      // \R -> any newline sequence
-      "(?:\\r\\n|[\\n\\r\\x0B\\f\\u0085\\u2028\\u2029])"
-    NotNewline =>
-      // \N -> not newline
-      "[^\\n]"
-    Grapheme =>
-      // \X -> extended grapheme cluster (simplified)
-      "(?:\\P{M}\\p{M}*)"
-    CharacterSetKind::Any => "."
-  }
-}
-
-///|
-/// Generate simple assertion pattern
-fn generate_assertion(kind : AssertionKind) -> String {
-  match kind {
-    AssertionKind::Start => "^"
-    AssertionKind::End => "$"
-    WordBoundary => "\\b"
-    NotWordBoundary => "\\B"
-    AssertionKind::StringStart => "^" // \A -> ^ with appropriate flags
-    AssertionKind::StringEnd => "$" // \z -> $
-    StringEndBeforeNewline => "(?=\\n?$)" // \Z
-    SearchStart => "" // \G not directly supported
-  }
-}
-
-///|
-/// Generate quantifier pattern
-fn generate_quantifier(q : Quantifier) -> String {
-  let base = match (q.min, q.max) {
-    (0, None) => "*"
-    (1, None) => "+"
-    (0, Some(1)) => "?"
-    (n, None) => "{\{n},}"
-    (n, Some(m)) if n == m => "{\{n}}"
-    (n, Some(m)) => "{\{n},\{m}}"
-  }
-  let modifier = if q.possessive {
+  if q.possessive {
     // Possessive quantifiers need special handling
-    "" // Simplified: would need atomic group transformation
+    ()
   } else if not(q.greedy) {
-    "?"
-  } else {
-    ""
+    buf.write_char('?')
   }
-  base + modifier
 }
 
 ///|
 /// Generate flags string
 fn generate_flags(flags : Flags, target : Target) -> String {
-  let mut result = ""
+  let buf = StringBuilder::new()
   if flags.global {
-    result = result + "g"
+    buf.write_char('g')
   }
   if flags.ignore_case {
-    result = result + "i"
+    buf.write_char('i')
   }
   if flags.multiline {
-    result = result + "m"
+    buf.write_char('m')
   }
   if flags.dot_all {
-    result = result + "s"
+    buf.write_char('s')
   }
   if flags.sticky {
-    result = result + "y"
+    buf.write_char('y')
   }
   // Unicode flags based on target
   match target {
     ES2024 | ES2025 =>
       if flags.unicode_sets {
-        result = result + "v"
+        buf.write_char('v')
       } else if flags.unicode {
-        result = result + "u"
+        buf.write_char('u')
       } else {
-        result = result + "v" // Default to v for better Unicode support
+        buf.write_char('v') // Default to v for better Unicode support
       }
-    ES2018 => result = result + "u"
+    ES2018 => buf.write_char('u')
   }
-  result
+  buf.to_string()
 }
 
 ///|
-/// Escape a character for use in pattern
-fn escape_char(c : Char) -> String {
+/// Write escaped character to buffer
+fn write_escaped_char(c : Char, buf : StringBuilder) -> Unit {
   match c {
     '^'
     | '$'
@@ -301,68 +379,84 @@ fn escape_char(c : Char) -> String {
     | '}'
     | '|'
     | '\\'
-    | '/' => "\\\{c}"
-    '\n' => "\\n"
-    '\r' => "\\r"
-    '\t' => "\\t"
-    _ => c.to_string()
+    | '/' => {
+      buf.write_char('\\')
+      buf.write_char(c)
+    }
+    '\n' => buf.write_string("\\n")
+    '\r' => buf.write_string("\\r")
+    '\t' => buf.write_string("\\t")
+    _ => buf.write_char(c)
   }
 }
 
 ///|
-/// Escape a character for use in character class
-fn escape_char_in_class(c : Char) -> String {
+/// Write escaped character in class to buffer
+fn write_escaped_char_in_class(c : Char, buf : StringBuilder) -> Unit {
   match c {
-    ']' | '\\' | '^' | '-' => "\\\{c}"
-    '\n' => "\\n"
-    '\r' => "\\r"
-    '\t' => "\\t"
-    _ => c.to_string()
+    ']' | '\\' | '^' | '-' => {
+      buf.write_char('\\')
+      buf.write_char(c)
+    }
+    '\n' => buf.write_string("\\n")
+    '\r' => buf.write_string("\\r")
+    '\t' => buf.write_string("\\t")
+    _ => buf.write_char(c)
   }
 }
 
 ///|
-/// Format a code point as escape sequence
-fn format_codepoint(cp : Int) -> String {
+/// Write code point as escape sequence to buffer
+fn write_codepoint(cp : Int, buf : StringBuilder) -> Unit {
   if cp <= 0x7F {
     match cp {
-      0x0A => "\\n"
-      0x0D => "\\r"
-      0x09 => "\\t"
-      0x0C => "\\f"
-      0x0B => "\\v"
-      _ if cp >= 0x20 && cp <= 0x7E => cp.unsafe_to_char().to_string()
+      0x0A => buf.write_string("\\n")
+      0x0D => buf.write_string("\\r")
+      0x09 => buf.write_string("\\t")
+      0x0C => buf.write_string("\\f")
+      0x0B => buf.write_string("\\v")
+      _ if cp >= 0x20 && cp <= 0x7E => buf.write_char(cp.unsafe_to_char())
       _ => {
-        let hex = to_hex(cp, 2)
-        "\\x\{hex}"
+        buf.write_string("\\x")
+        write_hex(cp, 2, buf)
       }
     }
   } else if cp <= 0xFFFF {
-    let hex = to_hex(cp, 4)
-    "\\u\{hex}"
+    buf.write_string("\\u")
+    write_hex(cp, 4, buf)
   } else {
-    let hex = to_hex(cp, 0)
-    "\\u{\{hex}}"
+    buf.write_string("\\u{")
+    write_hex(cp, 1, buf)
+    buf.write_char('}')
   }
 }
 
+// Hex digits lookup table
+
 ///|
-/// Convert integer to hex string with minimum digits
-fn to_hex(n : Int, min_digits : Int) -> String {
-  let digits = "0123456789ABCDEF"
-  let mut result = ""
-  let mut value = n
-  while value > 0 || result.length() < min_digits {
-    let digit = value & 0xF
-    result = digits[digit].to_int().unsafe_to_char().to_string() + result
-    value = value >> 4
-    if value == 0 && result.length() >= min_digits {
-      break
-    }
+let hex_digits : FixedArray[Char] = [
+  '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F',
+]
+
+///|
+/// Write hex number to buffer with minimum digits
+fn write_hex(n : Int, min_digits : Int, buf : StringBuilder) -> Unit {
+  // Calculate number of digits needed
+  let mut digits_needed = 0
+  let mut temp = n
+  while temp > 0 {
+    digits_needed += 1
+    temp = temp >> 4
   }
-  if result.is_empty() {
-    "0"
-  } else {
-    result
+  if digits_needed < min_digits {
+    digits_needed = min_digits
+  }
+  if digits_needed == 0 {
+    digits_needed = 1
+  }
+  // Write digits from most significant to least
+  for i = digits_needed - 1; i >= 0; i = i - 1 {
+    let digit = (n >> (i * 4)) & 0xF
+    buf.write_char(hex_digits[digit])
   }
 }
