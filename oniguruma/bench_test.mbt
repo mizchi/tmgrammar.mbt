@@ -1,5 +1,47 @@
 ///| Benchmarks for oniguruma_to_mbt
 
+// ============================================
+// Tokenizer v1 (current) vs v2 (pattern matching) Comparison
+// ============================================
+
+///|
+test "bench: tokenize simple - v1 vs v2" (b : @bench.T) {
+  b.bench(name="v1_simple", fn() { b.keep(tokenize("hello").unwrap()) })
+  b.bench(name="v2_simple", fn() { b.keep(tokenize_v2("hello").unwrap()) })
+}
+
+///|
+test "bench: tokenize escapes - v1 vs v2" (b : @bench.T) {
+  let pattern = "\\d+\\.\\d+\\s*\\w+"
+  b.bench(name="v1_escapes", fn() { b.keep(tokenize(pattern).unwrap()) })
+  b.bench(name="v2_escapes", fn() { b.keep(tokenize_v2(pattern).unwrap()) })
+}
+
+///|
+test "bench: tokenize complex - v1 vs v2" (b : @bench.T) {
+  let pattern = "(?<![$_[:alnum:]])(?:(?<=\\.\\.\\.)|(?<!\\.))(abstract|declare)(?![$_[:alnum:]])"
+  b.bench(name="v1_complex", fn() { b.keep(tokenize(pattern).unwrap()) })
+  b.bench(name="v2_complex", fn() { b.keep(tokenize_v2(pattern).unwrap()) })
+}
+
+///|
+test "bench: tokenize char class - v1 vs v2" (b : @bench.T) {
+  let pattern = "[a-zA-Z0-9_\\-\\.]+"
+  b.bench(name="v1_charclass", fn() { b.keep(tokenize(pattern).unwrap()) })
+  b.bench(name="v2_charclass", fn() { b.keep(tokenize_v2(pattern).unwrap()) })
+}
+
+///|
+test "bench: tokenize groups - v1 vs v2" (b : @bench.T) {
+  let pattern = "(?:foo|bar)+(?<name>[a-z]+)?"
+  b.bench(name="v1_groups", fn() { b.keep(tokenize(pattern).unwrap()) })
+  b.bench(name="v2_groups", fn() { b.keep(tokenize_v2(pattern).unwrap()) })
+}
+
+// ============================================
+// Full Pipeline Benchmarks
+// ============================================
+
 ///|
 test "bench: simple pattern" (b : @bench.T) {
   b.bench(name="simple", fn() { b.keep(to_pattern("hello").unwrap()) })

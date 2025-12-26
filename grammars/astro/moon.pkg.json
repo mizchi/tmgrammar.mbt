@@ -1,0 +1,5 @@
+{
+  "import": [
+    { "path": "mizchi/tmgrammar/oniguruma", "alias": "lib" }
+  ]
+}

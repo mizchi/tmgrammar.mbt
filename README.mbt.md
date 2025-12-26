@@ -16,7 +16,8 @@ moon add mizchi/tmgrammar
 tmgrammar/
 ├── oniguruma/   # Oniguruma regex to JS RegExp converter
 ├── shiki/       # Shiki-compatible HTML highlighter
-└── grammars/    # Language grammar definitions
+├── tui/         # Terminal ANSI highlighter
+└── grammars/    # Language grammar definitions (37 languages)
 ```
 
 ## Basic Usage
@@ -75,6 +76,43 @@ let lines = [
 let html = @shiki.render_to_html(lines, @shiki.dark_plus_theme())
 ```
 
+### TUI Module (Terminal ANSI)
+
+```json
+{
+  "import": [
+    "mizchi/tmgrammar/tui"
+  ]
+}
+```
+
+```moonbit
+// Basic colorization
+///|
+let colored = @tui.colorize("Hello", fg=@tui.Red, style=@tui.Bold)
+
+// RGB TrueColor support
+///|
+let rgb_text = @tui.colorize("Orange", fg=@tui.Rgb(255, 165, 0))
+
+// Render tokens with theme
+///|
+let lines = [
+  @tui.TermLine::new([
+    @tui.TermToken::new("fn ", scopes=["keyword"]),
+    @tui.TermToken::new("main", scopes=["entity.name.function"]),
+  ]),
+]
+let output = @tui.render_to_ansi(lines, @tui.dark_theme())
+
+// With line numbers
+///|
+let options = @tui.TermRenderOptions::new(line_numbers=true)
+let output = @tui.render_to_ansi(lines, @tui.monokai_theme(), options~)
+```
+
+Available themes: `dark_theme()`, `light_theme()`, `monokai_theme()`
+
 ## Grammar Plugin System
 
 Each language grammar is available as a separate module, allowing you to load only the languages you need:
@@ -108,38 +146,63 @@ let patterns = @js_grammar.all_patterns()
 let count = @js_grammar.pattern_count()
 ```
 
-### Available Grammar Modules
+### Available Grammar Modules (37 languages)
 
+**Systems & Native**
+- `grammars/c` - C
+- `grammars/cpp` - C++
+- `grammars/rust` - Rust
+- `grammars/go` - Go
+- `grammars/swift` - Swift
+
+**JVM**
+- `grammars/java` - Java
+- `grammars/kotlin` - Kotlin
+- `grammars/scala` - Scala
+
+**.NET**
+- `grammars/csharp` - C#
+
+**Scripting**
 - `grammars/javascript` - JavaScript/JSX
 - `grammars/typescript` - TypeScript/TSX
 - `grammars/python` - Python
-- `grammars/rust` - Rust
-- `grammars/go` - Go
-- `grammars/c` - C
-- `grammars/cpp` - C++
-- `grammars/java` - Java
 - `grammars/ruby` - Ruby
 - `grammars/php` - PHP
-- `grammars/swift` - Swift
-- `grammars/kotlin` - Kotlin
-- `grammars/scala` - Scala
 - `grammars/lua` - Lua
-- `grammars/sql` - SQL
+- `grammars/bash` - Bash/Shell
+
+**Functional**
+- `grammars/haskell` - Haskell
+- `grammars/elixir` - Elixir
+
+**Mobile**
+- `grammars/dart` - Dart/Flutter
+
+**Web Frontend**
 - `grammars/html` - HTML
 - `grammars/css` - CSS
 - `grammars/scss` - SCSS
+- `grammars/vue` - Vue
+- `grammars/svelte` - Svelte
+- `grammars/astro` - Astro
+
+**Data & Config**
 - `grammars/json` - JSON
 - `grammars/yaml` - YAML
 - `grammars/toml` - TOML
 - `grammars/xml` - XML
-- `grammars/markdown` - Markdown
-- `grammars/bash` - Bash/Shell
+- `grammars/protobuf` - Protocol Buffers
+- `grammars/graphql` - GraphQL
+- `grammars/sql` - SQL
+
+**DevOps & Tooling**
 - `grammars/docker` - Dockerfile
 - `grammars/make` - Makefile
+
+**Other**
+- `grammars/markdown` - Markdown
 - `grammars/vim` - Vim script
-- `grammars/graphql` - GraphQL
-- `grammars/vue` - Vue
-- `grammars/svelte` - Svelte
 - `grammars/moonbit` - MoonBit
 
 ## Supported Features
@@ -190,10 +253,16 @@ Tested against real-world TextMate grammar patterns from [shikijs/textmate-gramm
 | YAML | 45 | 44 | 98% |
 | TOML | 44 | 44 | 100% |
 | MoonBit | 43 | 43 | 100% |
+| Astro | 35 | 35 | 100% |
+| Haskell | 35 | 35 | 100% |
+| Protobuf | 33 | 33 | 100% |
 | XML | 31 | 31 | 100% |
+| Elixir | 26 | 26 | 100% |
+| Dart | 26 | 26 | 100% |
+| C# | 24 | 24 | 100% |
 | JSON | 19 | 19 | 100% |
 | Docker | 7 | 7 | 100% |
-| **Total** | **3907** | **3765** | **96%** |
+| **Total** | **4003** | **3861** | **96%** |
 
 *Note: PHP/C++/Go have complex patterns using advanced Oniguruma features.*
 

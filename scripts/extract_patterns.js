@@ -177,7 +177,7 @@ function processGrammar(grammarPath, outputDir) {
   // Generate moon.pkg.json with proper exports
   const pkgJson = {
     "import": [
-      { "path": "mizchi/oniguruma_to_mbt", "alias": "lib" }
+      { "path": "mizchi/tmgrammar/oniguruma", "alias": "lib" }
     ]
   };
   const pkgPath = path.join(outputDir, 'moon.pkg.json');
