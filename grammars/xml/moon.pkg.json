@@ -1,7 +1,7 @@
 {
   "import": [
     {
-      "path": "mizchi/oniguruma_to_mbt",
+      "path": "mizchi/tmgrammar/oniguruma",
       "alias": "lib"
     }
   ]

@@ -1,107 +1,78 @@
-# mizchi/oniguruma_to_mbt
+# mizchi/tmgrammar
 
-MoonBit implementation of [oniguruma-to-es](https://github.com/slevithan/oniguruma-to-es) - converts Oniguruma regex patterns to JavaScript RegExp compatible patterns.
+TextMate grammar based syntax highlighter for MoonBit.
+
+Built on [oniguruma-to-es](https://github.com/slevithan/oniguruma-to-es) - converts Oniguruma regex patterns to JavaScript RegExp compatible patterns.
 
 ## Installation
 
 ```bash
-moon add mizchi/oniguruma_to_mbt
+moon add mizchi/tmgrammar
 ```
 
-Add to your `moon.pkg.json`:
+## Module Structure
 
-```json
-{
-  "import": [
-    "mizchi/oniguruma_to_mbt"
-  ]
-}
+```
+tmgrammar/
+├── oniguruma/   # Oniguruma regex to JS RegExp converter
+├── shiki/       # Shiki-compatible HTML highlighter
+└── grammars/    # Language grammar definitions
 ```
 
 ## Basic Usage
 
-```mbt check
-///|
-test {
-  let result = to_pattern("hello")
-  inspect(result, content="Ok(\"hello\")")
+### Oniguruma Module
+
+```json
+{
+  "import": [
+    "mizchi/tmgrammar/oniguruma"
+  ]
 }
 ```
-
-## Character Classes
-
-```mbt check
-///|
-test {
-  let result = to_pattern("[a-z]+")
-  inspect(result, content="Ok(\"[a-z]+\")")
-}
-```
-
-## Groups and Quantifiers
-
-```mbt check
-///|
-test {
-  let result = to_pattern("(?:foo|bar)+")
-  inspect(result, content="Ok(\"(?:foo|bar)+\")")
-}
-```
-
-## Named Groups
-
-```mbt check
-///|
-test {
-  let result = to_pattern("(?<word>[a-z]+)")
-  inspect(result, content="Ok(\"(?<word>[a-z]+)\")")
-}
-```
-
-## Lookahead/Lookbehind
-
-```mbt check
-///|
-test {
-  let result = to_pattern("foo(?=bar)")
-  inspect(result, content="Ok(\"foo(?=bar)\")")
-}
-```
-
-## Unicode Properties
-
-```mbt check
-///|
-test {
-  let result = to_pattern("\\p{Letter}")
-  inspect(result, content="Ok(\"\\\\p{Letter}\")")
-}
-```
-
-## Full API
 
 ```moonbit
 // Convert pattern with default options (ES2024 target)
 
 ///|
-let result = to_pattern("pattern")
+let result = @oniguruma.to_pattern("hello")
 
 // Convert with flags
 
 ///|
-let result = to_pattern("pattern", flags="im")
+let result = @oniguruma.to_pattern("pattern", flags="im")
 
 // Convert with specific target
 
 ///|
-let result = to_pattern("pattern", target=ES2018)
+let result = @oniguruma.to_pattern("pattern", target=@oniguruma.ES2018)
+```
 
-// Get full details (pattern and flags)
+### Shiki Module
+
+```json
+{
+  "import": [
+    "mizchi/tmgrammar/shiki"
+  ]
+}
+```
+
+```moonbit
+// Create highlighted lines
 
 ///|
-let details = to_regexp_details("pattern", flags="i")
-// details.pattern: String
-// details.flags: String
+let lines = [
+  @shiki.HighlightedLine::new([
+    @shiki.HighlightToken::new("const", scopes=["keyword"]),
+    @shiki.HighlightToken::new(" x", scopes=["variable"]),
+  ]),
+]
+
+// Render to HTML with theme
+
+///|
+let html = @shiki.render_to_html(lines, @shiki.dark_plus_theme())
 ```
 
 ## Grammar Plugin System
@@ -111,9 +82,8 @@ Each language grammar is available as a separate module, allowing you to load on
 ```json
 {
   "import": [
-    "mizchi/oniguruma_to_mbt",
-    { "path": "mizchi/oniguruma_to_mbt/grammars/javascript", "alias": "js_grammar" },
-    { "path": "mizchi/oniguruma_to_mbt/grammars/typescript", "alias": "ts_grammar" }
+    { "path": "mizchi/tmgrammar/grammars/javascript", "alias": "js_grammar" },
+    { "path": "mizchi/tmgrammar/grammars/typescript", "alias": "ts_grammar" }
   ]
 }
 ```
