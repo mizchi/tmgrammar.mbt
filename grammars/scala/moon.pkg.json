@@ -1,0 +1,8 @@
+{
+  "import": [
+    {
+      "path": "mizchi/oniguruma_to_mbt",
+      "alias": "lib"
+    }
+  ]
+}

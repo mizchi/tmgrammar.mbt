@@ -1,20 +1,23 @@
 ///| AST node types for Oniguruma regex patterns
 /// Based on oniguruma-parser AST structure
 
-///| Target ES version for code generation
+///|
+/// Target ES version for code generation
 pub enum Target {
   ES2018 // Basic Unicode support
   ES2024 // Unicode Sets (flag v)
   ES2025 // Flag groups, atomic groups
 }
 
-///| Result of regex conversion
+///|
+/// Result of regex conversion
 pub struct RegExpDetails {
   pattern : String
   flags : String
 }
 
-///| Options for parsing and conversion
+///|
+/// Options for parsing and conversion
 pub struct Options {
   flags : String
   target : Target
@@ -22,12 +25,14 @@ pub struct Options {
   tm_grammar : Bool // Allow orphan backreferences
 }
 
-///| Default options
+///|
+/// Default options
 pub fn Options::default() -> Options {
   { flags: "", target: ES2024, tm_grammar: false }
 }
 
-///| Parse/conversion error
+///|
+/// Parse/conversion error
 pub enum ParseError {
   SyntaxError(String, Int) // message, position
   TransformError(String)
@@ -38,7 +43,8 @@ pub enum ParseError {
 // Token Types
 // ============================================
 
-///| Token kind for lexer
+///|
+/// Token kind for lexer
 pub(all) enum TokenKind {
   // Literals
   Char_(Char) // renamed to avoid conflict with Char type
@@ -96,7 +102,7 @@ pub(all) enum TokenKind {
   ZeroOrMore // *
   OneOrMore // +
   ZeroOrOne // ?
-  QuantifierRange(Int, Option[Int]) // {n,m}
+  QuantifierRange(Int, Int?) // {n,m}
   Possessive // + after quantifier
   Lazy // ? after quantifier
   // Anchors
@@ -119,7 +125,8 @@ pub(all) enum TokenKind {
   EOF
 }
 
-///| Token with position
+///|
+/// Token with position
 pub struct Token {
   kind : TokenKind
   start : Int
@@ -130,13 +137,15 @@ pub struct Token {
 // AST Node Types
 // ============================================
 
-///| Root node containing the regex pattern
+///|
+/// Root node containing the regex pattern
 pub struct Regex {
   pattern : Node
   flags : Flags
 }
 
-///| Regex flags
+///|
+/// Regex flags
 pub struct Flags {
   mut ignore_case : Bool // i
   mut multiline : Bool // m
@@ -148,7 +157,8 @@ pub struct Flags {
   mut unicode_sets : Bool // v
 }
 
-///| Default flags
+///|
+/// Default flags
 pub fn Flags::default() -> Flags {
   {
     ignore_case: false,
@@ -162,7 +172,8 @@ pub fn Flags::default() -> Flags {
   }
 }
 
-///| Main AST node enum
+///|
+/// Main AST node enum
 pub enum Node {
   // Pattern containers
   Pattern(Array[Node]) // Root pattern (sequence of alternatives)
@@ -194,14 +205,16 @@ pub enum Node {
   Disjunction(Array[Node])
 }
 
-///| Group kinds
+///|
+/// Group kinds
 pub enum GroupKind {
-  Capturing(Option[String]) // None = numbered, Some(name) = named
+  Capturing(String?) // None = numbered, Some(name) = named
   NonCapturing
   Atomic
 }
 
-///| Character class element
+///|
+/// Character class element
 pub enum CharacterClassElement {
   Single(Char)
   SingleEscape(Int) // Code point
@@ -215,7 +228,8 @@ pub enum CharacterClassElement {
   Subtraction(Array[CharacterClassElement]) // --
 }
 
-///| Character set kinds (\d, \w, \s, etc.)
+///|
+/// Character set kinds (\d, \w, \s, etc.)
 pub enum CharacterSetKind {
   Digit(Bool) // negated
   Word(Bool)
@@ -228,22 +242,25 @@ pub enum CharacterSetKind {
   Any // .
 }
 
-///| Quantifier specification
+///|
+/// Quantifier specification
 pub struct Quantifier {
   min : Int
-  max : Option[Int] // None = unbounded
+  max : Int? // None = unbounded
   greedy : Bool
   possessive : Bool
 }
 
-///| Backreference kinds
+///|
+/// Backreference kinds
 pub enum BackreferenceKind {
   Number(Int)
   Name(String)
   Relative(Int) // \k<-1>
 }
 
-///| Subroutine/recursion kinds
+///|
+/// Subroutine/recursion kinds
 pub enum SubroutineKind {
   Number(Int)
   Name(String)
@@ -251,7 +268,8 @@ pub enum SubroutineKind {
   Recursion // \g<0> or (?R)
 }
 
-///| Simple assertion kinds
+///|
+/// Simple assertion kinds
 pub enum AssertionKind {
   Start // ^
   End // $
@@ -263,7 +281,8 @@ pub enum AssertionKind {
   SearchStart // \G
 }
 
-///| Lookaround assertion kinds
+///|
+/// Lookaround assertion kinds
 pub enum LookaroundKind {
   Lookahead
   NegativeLookahead
@@ -271,7 +290,8 @@ pub enum LookaroundKind {
   NegativeLookbehind
 }
 
-///| Directive kinds (inline flags)
+///|
+/// Directive kinds (inline flags)
 pub enum DirectiveKind {
   Flags(Flags) // (?imx)
   FlagsScoped(Flags, Array[Node]) // (?imx:...)
@@ -281,76 +301,89 @@ pub enum DirectiveKind {
 // AST Construction Helpers
 // ============================================
 
-///| Create a character node
+///|
+/// Create a character node
 pub fn Node::char(c : Char) -> Node {
   Character(c)
 }
 
-///| Create a character escape node
+///|
+/// Create a character escape node
 pub fn Node::char_escape(cp : Int) -> Node {
   CharacterEscape(cp)
 }
 
-///| Create an alternative (sequence)
+///|
+/// Create an alternative (sequence)
 pub fn Node::alt(nodes : Array[Node]) -> Node {
   Alternative(nodes)
 }
 
-///| Create a pattern (alternatives)
+///|
+/// Create a pattern (alternatives)
 pub fn Node::pattern(alts : Array[Node]) -> Node {
   Pattern(alts)
 }
 
-///| Create a capturing group
+///|
+/// Create a capturing group
 pub fn Node::capturing_group(nodes : Array[Node]) -> Node {
   Group(Capturing(None), nodes)
 }
 
-///| Create a named capturing group
+///|
+/// Create a named capturing group
 pub fn Node::named_group(name : String, nodes : Array[Node]) -> Node {
   Group(Capturing(Some(name)), nodes)
 }
 
-///| Create a non-capturing group
+///|
+/// Create a non-capturing group
 pub fn Node::non_capturing_group(nodes : Array[Node]) -> Node {
   Group(NonCapturing, nodes)
 }
 
-///| Create an atomic group
+///|
+/// Create an atomic group
 pub fn Node::atomic_group(nodes : Array[Node]) -> Node {
   Group(Atomic, nodes)
 }
 
-///| Create a quantified node
+///|
+/// Create a quantified node
 pub fn Node::quantify(
   node : Node,
   min : Int,
-  max : Option[Int],
-  greedy~ : Bool = true,
-  possessive~ : Bool = false
+  max : Int?,
+  greedy? : Bool = true,
+  possessive? : Bool = false,
 ) -> Node {
   Quantified(node, { min, max, greedy, possessive })
 }
 
-///| Create a zero-or-more quantifier
-pub fn Node::zero_or_more(node : Node, greedy~ : Bool = true) -> Node {
+///|
+/// Create a zero-or-more quantifier
+pub fn Node::zero_or_more(node : Node, greedy? : Bool = true) -> Node {
   Node::quantify(node, 0, None, greedy~)
 }
 
-///| Create a one-or-more quantifier
-pub fn Node::one_or_more(node : Node, greedy~ : Bool = true) -> Node {
+///|
+/// Create a one-or-more quantifier
+pub fn Node::one_or_more(node : Node, greedy? : Bool = true) -> Node {
   Node::quantify(node, 1, None, greedy~)
 }
 
-///| Create a zero-or-one quantifier
-pub fn Node::optional(node : Node, greedy~ : Bool = true) -> Node {
+///|
+/// Create a zero-or-one quantifier
+pub fn Node::optional(node : Node, greedy? : Bool = true) -> Node {
   Node::quantify(node, 0, Some(1), greedy~)
 }
 
-///| Create a character class
+///|
+/// Create a character class
 pub fn Node::char_class(
   negated : Bool,
-  elements : Array[CharacterClassElement]
+  elements : Array[CharacterClassElement],
 ) -> Node {
   CharacterClass(negated, elements)
 }

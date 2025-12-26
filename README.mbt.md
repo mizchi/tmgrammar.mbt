@@ -20,59 +20,85 @@ Add to your `moon.pkg.json`:
 
 ## Basic Usage
 
-```mbt test
-let result = to_pattern("hello")
-inspect(result, content="Ok(\"hello\")")
+```mbt check
+///|
+test {
+  let result = to_pattern("hello")
+  inspect(result, content="Ok(\"hello\")")
+}
 ```
 
 ## Character Classes
 
-```mbt test
-let result = to_pattern("[a-z]+")
-inspect(result, content="Ok(\"[a-z]+\")")
+```mbt check
+///|
+test {
+  let result = to_pattern("[a-z]+")
+  inspect(result, content="Ok(\"[a-z]+\")")
+}
 ```
 
 ## Groups and Quantifiers
 
-```mbt test
-let result = to_pattern("(?:foo|bar)+")
-inspect(result, content="Ok(\"(?:foo|bar)+\")")
+```mbt check
+///|
+test {
+  let result = to_pattern("(?:foo|bar)+")
+  inspect(result, content="Ok(\"(?:foo|bar)+\")")
+}
 ```
 
 ## Named Groups
 
-```mbt test
-let result = to_pattern("(?<word>[a-z]+)")
-inspect(result, content="Ok(\"(?<word>[a-z]+)\")")
+```mbt check
+///|
+test {
+  let result = to_pattern("(?<word>[a-z]+)")
+  inspect(result, content="Ok(\"(?<word>[a-z]+)\")")
+}
 ```
 
 ## Lookahead/Lookbehind
 
-```mbt test
-let result = to_pattern("foo(?=bar)")
-inspect(result, content="Ok(\"foo(?=bar)\")")
+```mbt check
+///|
+test {
+  let result = to_pattern("foo(?=bar)")
+  inspect(result, content="Ok(\"foo(?=bar)\")")
+}
 ```
 
 ## Unicode Properties
 
-```mbt test
-let result = to_pattern("\\p{Letter}")
-inspect(result, content="Ok(\"\\\\p{Letter}\")")
+```mbt check
+///|
+test {
+  let result = to_pattern("\\p{Letter}")
+  inspect(result, content="Ok(\"\\\\p{Letter}\")")
+}
 ```
 
 ## Full API
 
 ```moonbit
 // Convert pattern with default options (ES2024 target)
+
+///|
 let result = to_pattern("pattern")
 
 // Convert with flags
+
+///|
 let result = to_pattern("pattern", flags="im")
 
 // Convert with specific target
+
+///|
 let result = to_pattern("pattern", target=ES2018)
 
 // Get full details (pattern and flags)
+
+///|
 let details = to_regexp_details("pattern", flags="i")
 // details.pattern: String
 // details.flags: String
@@ -91,6 +117,47 @@ let details = to_regexp_details("pattern", flags="i")
 - Unicode properties `\p{...}`, `\P{...}`
 - Anchors `^`, `$`, `\b`, `\B`
 - Alternation `|`
+
+## TextMate Grammar Support
+
+Tested against real-world TextMate grammar patterns from [shikijs/textmate-grammars-themes](https://github.com/shikijs/textmate-grammars-themes):
+
+| Language | Patterns | Passed | Success Rate |
+|----------|----------|--------|--------------|
+| JavaScript | 346 | 346 | 100% |
+| TypeScript | 333 | 333 | 100% |
+| Swift | 329 | 319 | 97% |
+| PHP | 320 | 256 | 80% |
+| C++ | 216 | 183 | 85% |
+| Python | 216 | 216 | 100% |
+| Ruby | 205 | 204 | 99% |
+| C | 171 | 171 | 100% |
+| Bash | 144 | 141 | 98% |
+| Java | 140 | 140 | 100% |
+| CSS | 136 | 135 | 99% |
+| Go | 125 | 99 | 79% |
+| Markdown | 123 | 123 | 100% |
+| Lua | 112 | 112 | 100% |
+| Scala | 112 | 112 | 100% |
+| HTML | 112 | 109 | 97% |
+| Svelte | 109 | 109 | 100% |
+| SCSS | 104 | 104 | 100% |
+| Rust | 89 | 89 | 100% |
+| Vue | 72 | 72 | 100% |
+| Vim | 66 | 66 | 100% |
+| SQL | 66 | 66 | 100% |
+| GraphQL | 62 | 62 | 100% |
+| Kotlin | 58 | 58 | 100% |
+| Make | 51 | 51 | 100% |
+| YAML | 45 | 44 | 98% |
+| TOML | 44 | 44 | 100% |
+| MoonBit | 43 | 43 | 100% |
+| XML | 31 | 31 | 100% |
+| JSON | 19 | 19 | 100% |
+| Docker | 7 | 7 | 100% |
+| **Total** | **3907** | **3765** | **96%** |
+
+*Note: PHP/C++/Go have complex patterns using advanced Oniguruma features.*
 
 ## See Also
 

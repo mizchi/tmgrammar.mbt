@@ -1,14 +1,16 @@
 ///| Generator for JavaScript regex patterns
 /// Converts AST nodes to JavaScript-compatible regex pattern strings
 
-///| Generate JavaScript regex pattern from AST
+///|
+/// Generate JavaScript regex pattern from AST
 pub fn generate(regex : Regex, target : Target) -> RegExpDetails {
   let pattern = generate_node(regex.pattern, target)
   let flags = generate_flags(regex.flags, target)
   { pattern, flags }
 }
 
-///| Generate pattern string from a node
+///|
+/// Generate pattern string from a node
 fn generate_node(node : Node, target : Target) -> String {
   match node {
     Pattern(alts) =>
@@ -17,8 +19,7 @@ fn generate_node(node : Node, target : Target) -> String {
       } else {
         alts.map(fn(alt) { generate_node(alt, target) }).join("|")
       }
-    Alternative(nodes) =>
-      nodes.map(fn(n) { generate_node(n, target) }).join("")
+    Alternative(nodes) => nodes.map(fn(n) { generate_node(n, target) }).join("")
     Group(kind, contents) => {
       let content = contents.map(fn(n) { generate_node(n, target) }).join("")
       match kind {
@@ -104,10 +105,11 @@ fn generate_node(node : Node, target : Target) -> String {
   }
 }
 
-///| Generate character class element
+///|
+/// Generate character class element
 fn generate_char_class_element(
   elem : CharacterClassElement,
-  target : Target
+  target : Target,
 ) -> String {
   match elem {
     CharacterClassElement::Single(c) => escape_char_in_class(c)
@@ -162,12 +164,7 @@ fn generate_char_class_element(
       let parts = elems.map(fn(e) { generate_char_class_element(e, target) })
       match target {
         ES2024 | ES2025 => parts.join("&&")
-        ES2018 =>
-          if parts.length() > 0 {
-            parts[0]
-          } else {
-            ""
-          }
+        ES2018 => if parts.length() > 0 { parts[0] } else { "" }
       }
     }
     CharacterClassElement::Subtraction(elems) => {
@@ -175,18 +172,14 @@ fn generate_char_class_element(
       let parts = elems.map(fn(e) { generate_char_class_element(e, target) })
       match target {
         ES2024 | ES2025 => parts.join("--")
-        ES2018 =>
-          if parts.length() > 0 {
-            parts[0]
-          } else {
-            ""
-          }
+        ES2018 => if parts.length() > 0 { parts[0] } else { "" }
       }
     }
   }
 }
 
-///| Generate character set pattern
+///|
+/// Generate character set pattern
 fn generate_character_set(kind : CharacterSetKind) -> String {
   match kind {
     Digit(negated) => if negated { "\\D" } else { "\\d" }
@@ -194,7 +187,11 @@ fn generate_character_set(kind : CharacterSetKind) -> String {
     Space(negated) => if negated { "\\S" } else { "\\s" }
     HorizontalSpace(negated) =>
       // \h -> horizontal whitespace
-      if negated { "[^\\t\\p{Zs}]" } else { "[\\t\\p{Zs}]" }
+      if negated {
+        "[^\\t\\p{Zs}]"
+      } else {
+        "[\\t\\p{Zs}]"
+      }
     VerticalSpace(negated) =>
       // \v -> vertical whitespace
       if negated {
@@ -215,7 +212,8 @@ fn generate_character_set(kind : CharacterSetKind) -> String {
   }
 }
 
-///| Generate simple assertion pattern
+///|
+/// Generate simple assertion pattern
 fn generate_assertion(kind : AssertionKind) -> String {
   match kind {
     AssertionKind::Start => "^"
@@ -229,7 +227,8 @@ fn generate_assertion(kind : AssertionKind) -> String {
   }
 }
 
-///| Generate quantifier pattern
+///|
+/// Generate quantifier pattern
 fn generate_quantifier(q : Quantifier) -> String {
   let base = match (q.min, q.max) {
     (0, None) => "*"
@@ -250,7 +249,8 @@ fn generate_quantifier(q : Quantifier) -> String {
   base + modifier
 }
 
-///| Generate flags string
+///|
+/// Generate flags string
 fn generate_flags(flags : Flags, target : Target) -> String {
   let mut result = ""
   if flags.global {
@@ -283,11 +283,25 @@ fn generate_flags(flags : Flags, target : Target) -> String {
   result
 }
 
-///| Escape a character for use in pattern
+///|
+/// Escape a character for use in pattern
 fn escape_char(c : Char) -> String {
   match c {
-    '^' | '$' | '.' | '*' | '+' | '?' | '(' | ')' | '[' | ']' | '{' | '}' |
-    '|' | '\\' | '/' => "\\\{c}"
+    '^'
+    | '$'
+    | '.'
+    | '*'
+    | '+'
+    | '?'
+    | '('
+    | ')'
+    | '['
+    | ']'
+    | '{'
+    | '}'
+    | '|'
+    | '\\'
+    | '/' => "\\\{c}"
     '\n' => "\\n"
     '\r' => "\\r"
     '\t' => "\\t"
@@ -295,7 +309,8 @@ fn escape_char(c : Char) -> String {
   }
 }
 
-///| Escape a character for use in character class
+///|
+/// Escape a character for use in character class
 fn escape_char_in_class(c : Char) -> String {
   match c {
     ']' | '\\' | '^' | '-' => "\\\{c}"
@@ -306,7 +321,8 @@ fn escape_char_in_class(c : Char) -> String {
   }
 }
 
-///| Format a code point as escape sequence
+///|
+/// Format a code point as escape sequence
 fn format_codepoint(cp : Int) -> String {
   if cp <= 0x7F {
     match cp {
@@ -330,7 +346,8 @@ fn format_codepoint(cp : Int) -> String {
   }
 }
 
-///| Convert integer to hex string with minimum digits
+///|
+/// Convert integer to hex string with minimum digits
 fn to_hex(n : Int, min_digits : Int) -> String {
   let digits = "0123456789ABCDEF"
   let mut result = ""

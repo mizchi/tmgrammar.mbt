@@ -1,20 +1,23 @@
 ///| Parser for Oniguruma regex patterns
 /// Converts tokens into an AST
 
-///| Parser state
+///|
+/// Parser state
 priv struct Parser {
   tokens : Array[Token]
   mut pos : Int
   mut capture_count : Int
-  captures : Array[Option[String]] // name for each capture group
+  captures : Array[String?] // name for each capture group
 }
 
-///| Create a new parser
+///|
+/// Create a new parser
 fn Parser::new(tokens : Array[Token]) -> Parser {
   { tokens, pos: 0, capture_count: 0, captures: [] }
 }
 
-///| Check if a token kind is EOF
+///|
+/// Check if a token kind is EOF
 fn is_eof(kind : TokenKind) -> Bool {
   match kind {
     EOF => true
@@ -22,13 +25,14 @@ fn is_eof(kind : TokenKind) -> Bool {
   }
 }
 
-///| Check if we're at end of tokens
+///|
+/// Check if we're at end of tokens
 fn Parser::at_end(self : Parser) -> Bool {
-  self.pos >= self.tokens.length() ||
-    is_eof(self.tokens[self.pos].kind)
+  self.pos >= self.tokens.length() || is_eof(self.tokens[self.pos].kind)
 }
 
-///| Peek current token
+///|
+/// Peek current token
 fn Parser::peek(self : Parser) -> TokenKind {
   if self.pos >= self.tokens.length() {
     EOF
@@ -37,7 +41,8 @@ fn Parser::peek(self : Parser) -> TokenKind {
   }
 }
 
-///| Advance and return current token kind
+///|
+/// Advance and return current token kind
 fn Parser::advance(self : Parser) -> TokenKind {
   if self.at_end() {
     EOF
@@ -48,7 +53,8 @@ fn Parser::advance(self : Parser) -> TokenKind {
   }
 }
 
-///| Check if current token is Alternation
+///|
+/// Check if current token is Alternation
 fn Parser::is_alternation(self : Parser) -> Bool {
   match self.peek() {
     Alternation => true
@@ -56,7 +62,8 @@ fn Parser::is_alternation(self : Parser) -> Bool {
   }
 }
 
-///| Check if current token is GroupEnd
+///|
+/// Check if current token is GroupEnd
 fn Parser::is_group_end(self : Parser) -> Bool {
   match self.peek() {
     GroupEnd => true
@@ -64,7 +71,8 @@ fn Parser::is_group_end(self : Parser) -> Bool {
   }
 }
 
-///| Check if current token is CharClassEnd
+///|
+/// Check if current token is CharClassEnd
 fn Parser::is_char_class_end(self : Parser) -> Bool {
   match self.peek() {
     CharClassEnd => true
@@ -72,7 +80,8 @@ fn Parser::is_char_class_end(self : Parser) -> Bool {
   }
 }
 
-///| Check if current token is CharClassNegate
+///|
+/// Check if current token is CharClassNegate
 fn Parser::is_char_class_negate(self : Parser) -> Bool {
   match self.peek() {
     CharClassNegate => true
@@ -80,7 +89,8 @@ fn Parser::is_char_class_negate(self : Parser) -> Bool {
   }
 }
 
-///| Check if current token is CharClassRange
+///|
+/// Check if current token is CharClassRange
 fn Parser::is_char_class_range(self : Parser) -> Bool {
   match self.peek() {
     CharClassRange => true
@@ -88,7 +98,8 @@ fn Parser::is_char_class_range(self : Parser) -> Bool {
   }
 }
 
-///| Consume alternation token if present
+///|
+/// Consume alternation token if present
 fn Parser::match_alternation(self : Parser) -> Bool {
   if self.is_alternation() {
     let _ = self.advance()
@@ -98,7 +109,8 @@ fn Parser::match_alternation(self : Parser) -> Bool {
   }
 }
 
-///| Consume group end token if present
+///|
+/// Consume group end token if present
 fn Parser::match_group_end(self : Parser) -> Bool {
   if self.is_group_end() {
     let _ = self.advance()
@@ -108,7 +120,8 @@ fn Parser::match_group_end(self : Parser) -> Bool {
   }
 }
 
-///| Consume char class end token if present
+///|
+/// Consume char class end token if present
 fn Parser::match_char_class_end(self : Parser) -> Bool {
   if self.is_char_class_end() {
     let _ = self.advance()
@@ -118,7 +131,8 @@ fn Parser::match_char_class_end(self : Parser) -> Bool {
   }
 }
 
-///| Consume char class negate token if present
+///|
+/// Consume char class negate token if present
 fn Parser::match_char_class_negate(self : Parser) -> Bool {
   if self.is_char_class_negate() {
     let _ = self.advance()
@@ -128,7 +142,8 @@ fn Parser::match_char_class_negate(self : Parser) -> Bool {
   }
 }
 
-///| Parse the entire pattern
+///|
+/// Parse the entire pattern
 pub fn parse(pattern : String, flags : String) -> Result[Regex, String] {
   match tokenize(pattern) {
     Err(e) => Err(e)
@@ -145,7 +160,8 @@ pub fn parse(pattern : String, flags : String) -> Result[Regex, String] {
   }
 }
 
-///| Parse flags string into Flags struct
+///|
+/// Parse flags string into Flags struct
 fn parse_flags(flags : String) -> Flags {
   let result = Flags::default()
   for c in flags {
@@ -164,7 +180,8 @@ fn parse_flags(flags : String) -> Flags {
   result
 }
 
-///| Parse a pattern (top-level alternation)
+///|
+/// Parse a pattern (top-level alternation)
 fn Parser::parse_pattern(self : Parser) -> Result[Node, String] {
   let alts : Array[Node] = []
   match self.parse_alternative() {
@@ -184,7 +201,8 @@ fn Parser::parse_pattern(self : Parser) -> Result[Node, String] {
   }
 }
 
-///| Parse an alternative (sequence of terms)
+///|
+/// Parse an alternative (sequence of terms)
 fn Parser::parse_alternative(self : Parser) -> Result[Node, String] {
   let nodes : Array[Node] = []
   while not(self.at_end()) {
@@ -204,7 +222,8 @@ fn Parser::parse_alternative(self : Parser) -> Result[Node, String] {
   }
 }
 
-///| Parse a term (atom with optional quantifier)
+///|
+/// Parse a term (atom with optional quantifier)
 fn Parser::parse_term(self : Parser) -> Result[Node, String] {
   match self.parse_atom() {
     Err(e) => Err(e)
@@ -236,7 +255,8 @@ fn Parser::parse_term(self : Parser) -> Result[Node, String] {
   }
 }
 
-///| Parse quantifier modifier (lazy or possessive)
+///|
+/// Parse quantifier modifier (lazy or possessive)
 fn Parser::parse_quantifier_modifier(self : Parser) -> (Bool, Bool) {
   match self.peek() {
     Lazy => {
@@ -251,7 +271,8 @@ fn Parser::parse_quantifier_modifier(self : Parser) -> (Bool, Bool) {
   }
 }
 
-///| Parse an atom (single element)
+///|
+/// Parse an atom (single element)
 fn Parser::parse_atom(self : Parser) -> Result[Node, String] {
   match self.advance() {
     // Character literals
@@ -288,7 +309,11 @@ fn Parser::parse_atom(self : Parser) -> Result[Node, String] {
         let parts = name.split("=").collect()
         if parts.length() == 2 {
           Ok(
-            Node::UnicodeProperty(parts[0].to_string(), parts[1].to_string(), negated),
+            Node::UnicodeProperty(
+              parts[0].to_string(),
+              parts[1].to_string(),
+              negated,
+            ),
           )
         } else {
           Ok(Node::UnicodeProperty("General_Category", name, negated))
@@ -363,10 +388,16 @@ fn Parser::parse_atom(self : Parser) -> Result[Node, String] {
       let mut depth = 1
       while depth > 0 && not(self.at_end()) {
         match self.advance() {
-          GroupStart | NonCapturingGroupStart | AtomicGroupStart |
-          LookaheadStart | NegativeLookaheadStart | LookbehindStart |
-          NegativeLookbehindStart | AbsenceStart | DefineStart |
-          ConditionalStart => depth += 1
+          GroupStart
+          | NonCapturingGroupStart
+          | AtomicGroupStart
+          | LookaheadStart
+          | NegativeLookaheadStart
+          | LookbehindStart
+          | NegativeLookbehindStart
+          | AbsenceStart
+          | DefineStart
+          | ConditionalStart => depth += 1
           NamedGroupStart(_) | FlagGroupScoped(_) => depth += 1
           GroupEnd => depth -= 1
           _ => ()
@@ -375,7 +406,7 @@ fn Parser::parse_atom(self : Parser) -> Result[Node, String] {
       // DEFINE group produces no match
       Ok(Node::Alternative([]))
     }
-    ConditionalStart => {
+    ConditionalStart =>
       // Simplified: treat as non-capturing group
       match self.parse_pattern() {
         Err(e) => Err(e)
@@ -384,18 +415,21 @@ fn Parser::parse_atom(self : Parser) -> Result[Node, String] {
             // Try to find closing paren
             while not(self.at_end()) && not(self.match_group_end()) {
               let _ = self.advance()
+
             }
           }
           Ok(Group(NonCapturing, [content]))
         }
       }
-    }
+    // Standalone `]` is a literal character (outside of character class)
+    CharClassEnd => Ok(Node::Character(']'))
     EOF => Err("Unexpected end of pattern")
     _ => Err("Unexpected token")
   }
 }
 
-///| Parse a character class [...]
+///|
+/// Parse a character class [...]
 fn Parser::parse_character_class(self : Parser) -> Result[Node, String] {
   let negated = self.match_char_class_negate()
   let elements : Array[CharacterClassElement] = []
@@ -411,7 +445,8 @@ fn Parser::parse_character_class(self : Parser) -> Result[Node, String] {
   Ok(CharacterClass(negated, elements))
 }
 
-///| Check if next token is a dash (for character class range)
+///|
+/// Check if next token is a dash (for character class range)
 fn Parser::is_dash(self : Parser) -> Bool {
   match self.peek() {
     TokenKind::Char_('-') => true
@@ -419,10 +454,13 @@ fn Parser::is_dash(self : Parser) -> Bool {
   }
 }
 
-///| Parse a single character class element
-fn Parser::parse_char_class_element(self : Parser) -> Result[CharacterClassElement, String] {
+///|
+/// Parse a single character class element
+fn Parser::parse_char_class_element(
+  self : Parser,
+) -> Result[CharacterClassElement, String] {
   match self.advance() {
-    TokenKind::Char_(c) => {
+    TokenKind::Char_(c) =>
       // Check for range: a-z
       if self.is_dash() && not(self.is_char_class_end()) {
         let _ = self.advance() // consume -
@@ -440,7 +478,6 @@ fn Parser::parse_char_class_element(self : Parser) -> Result[CharacterClassEleme
       } else {
         Ok(CharacterClassElement::Single(c))
       }
-    }
     EscapeChar(c) => Ok(CharacterClassElement::Single(c))
     EscapeHex(cp) => Ok(CharacterClassElement::SingleEscape(cp))
     EscapeUnicode(cp) => Ok(CharacterClassElement::SingleEscape(cp))
@@ -465,10 +502,30 @@ fn Parser::parse_char_class_element(self : Parser) -> Result[CharacterClassEleme
       Ok(CharacterClassElement::CharacterSet(VerticalSpace(true)))
     UnicodeProperty(name, negated) =>
       Ok(
-        CharacterClassElement::UnicodeProperty("General_Category", name, negated),
+        CharacterClassElement::UnicodeProperty(
+          "General_Category", name, negated,
+        ),
       )
     PosixClass(name, negated) =>
       Ok(CharacterClassElement::PosixClass(name, negated))
+    // Metacharacters inside character class are literal
+    ShorthandAny => Ok(CharacterClassElement::Single('.'))
+    ZeroOrMore => Ok(CharacterClassElement::Single('*'))
+    OneOrMore => Ok(CharacterClassElement::Single('+'))
+    ZeroOrOne => Ok(CharacterClassElement::Single('?'))
+    AnchorStart => Ok(CharacterClassElement::Single('^')) // ^ not at start is literal
+    AnchorEnd => Ok(CharacterClassElement::Single('$'))
+    Alternation => Ok(CharacterClassElement::Single('|'))
+    GroupStart => Ok(CharacterClassElement::Single('('))
+    GroupEnd => Ok(CharacterClassElement::Single(')'))
+    // Quantifier range tokens are treated as literal when in character class
+    QuantifierRange(_, _) => Ok(CharacterClassElement::Single('{'))
+    // Lazy/Possessive modifiers are literal in character class
+    Lazy => Ok(CharacterClassElement::Single('?'))
+    Possessive => Ok(CharacterClassElement::Single('+'))
+    // Other special tokens as literals
+    CharClassEnd => Ok(CharacterClassElement::Single(']'))
+    CharClassNegate => Ok(CharacterClassElement::Single('^'))
     CharClassStart => {
       // Nested character class
       let negated = self.match_char_class_negate()
@@ -484,15 +541,15 @@ fn Parser::parse_char_class_element(self : Parser) -> Result[CharacterClassEleme
       }
       Ok(CharacterClassElement::Nested(negated, nested_elems))
     }
-    CharClassRange => {
+    CharClassRange =>
       // - at start is literal
       Ok(CharacterClassElement::Single('-'))
-    }
     _ => Err("Unexpected token in character class")
   }
 }
 
-///| Parse a group
+///|
+/// Parse a group
 fn Parser::parse_group(self : Parser, kind : GroupKind) -> Result[Node, String] {
   // Track capture number for capturing groups
   match kind {
@@ -513,10 +570,11 @@ fn Parser::parse_group(self : Parser, kind : GroupKind) -> Result[Node, String] 
   }
 }
 
-///| Parse a lookaround assertion
+///|
+/// Parse a lookaround assertion
 fn Parser::parse_lookaround(
   self : Parser,
-  kind : LookaroundKind
+  kind : LookaroundKind,
 ) -> Result[Node, String] {
   match self.parse_pattern() {
     Err(e) => Err(e)
@@ -529,7 +587,8 @@ fn Parser::parse_lookaround(
   }
 }
 
-///| Parse an absence function (?~...)
+///|
+/// Parse an absence function (?~...)
 fn Parser::parse_absence(self : Parser) -> Result[Node, String] {
   match self.parse_pattern() {
     Err(e) => Err(e)

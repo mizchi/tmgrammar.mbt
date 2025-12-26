@@ -1,25 +1,29 @@
 ///| Tokenizer for Oniguruma regex patterns
 /// Converts a pattern string into a sequence of tokens
 
-///| Tokenizer state
+///|
+/// Tokenizer state
 priv struct Tokenizer {
   source : String
   mut pos : Int
   tokens : Array[Token]
 }
 
-///| Create a new tokenizer
+///|
+/// Create a new tokenizer
 fn Tokenizer::new(source : String) -> Tokenizer {
   { source, pos: 0, tokens: [] }
 }
 
-///| Check if we're at end of input
+///|
+/// Check if we're at end of input
 fn Tokenizer::at_end(self : Tokenizer) -> Bool {
   self.pos >= self.source.length()
 }
 
-///| Peek current character without advancing
-fn Tokenizer::peek(self : Tokenizer) -> Option[Char] {
+///|
+/// Peek current character without advancing
+fn Tokenizer::peek(self : Tokenizer) -> Char? {
   if self.at_end() {
     None
   } else {
@@ -27,8 +31,9 @@ fn Tokenizer::peek(self : Tokenizer) -> Option[Char] {
   }
 }
 
-///| Advance and return current character
-fn Tokenizer::advance(self : Tokenizer) -> Option[Char] {
+///|
+/// Advance and return current character
+fn Tokenizer::advance(self : Tokenizer) -> Char? {
   if self.at_end() {
     None
   } else {
@@ -38,7 +43,8 @@ fn Tokenizer::advance(self : Tokenizer) -> Option[Char] {
   }
 }
 
-///| Check if current position matches a string
+///|
+/// Check if current position matches a string
 fn Tokenizer::matches(self : Tokenizer, s : String) -> Bool {
   if self.pos + s.length() > self.source.length() {
     return false
@@ -51,13 +57,19 @@ fn Tokenizer::matches(self : Tokenizer, s : String) -> Bool {
   true
 }
 
-///| Add a token
-fn Tokenizer::add_token(self : Tokenizer, kind : TokenKind, start : Int) -> Unit {
+///|
+/// Add a token
+fn Tokenizer::add_token(
+  self : Tokenizer,
+  kind : TokenKind,
+  start : Int,
+) -> Unit {
   self.tokens.push({ kind, start, end: self.pos })
 }
 
-///| Parse a hex digit
-fn hex_digit_value(c : Char) -> Option[Int] {
+///|
+/// Parse a hex digit
+fn hex_digit_value(c : Char) -> Int? {
   match c {
     '0' => Some(0)
     '1' => Some(1)
@@ -79,8 +91,9 @@ fn hex_digit_value(c : Char) -> Option[Int] {
   }
 }
 
-///| Parse an octal digit
-fn octal_digit_value(c : Char) -> Option[Int] {
+///|
+/// Parse an octal digit
+fn octal_digit_value(c : Char) -> Int? {
   match c {
     '0' => Some(0)
     '1' => Some(1)
@@ -94,20 +107,23 @@ fn octal_digit_value(c : Char) -> Option[Int] {
   }
 }
 
-///| Check if character is a digit
+///|
+/// Check if character is a digit
 fn is_digit(c : Char) -> Bool {
   c >= '0' && c <= '9'
 }
 
-///| Check if character is a word character
+///|
+/// Check if character is a word character
 fn is_word_char(c : Char) -> Bool {
   (c >= 'a' && c <= 'z') ||
-    (c >= 'A' && c <= 'Z') ||
-    (c >= '0' && c <= '9') ||
-    c == '_'
+  (c >= 'A' && c <= 'Z') ||
+  (c >= '0' && c <= '9') ||
+  c == '_'
 }
 
-///| Parse escape sequence
+///|
+/// Parse escape sequence
 fn Tokenizer::parse_escape(self : Tokenizer) -> Result[TokenKind, String] {
   let start = self.pos
   match self.advance() {
@@ -229,6 +245,7 @@ fn Tokenizer::parse_escape(self : Tokenizer) -> Result[TokenKind, String] {
               Some(d) if is_digit(d) => {
                 num = num * 10 + (d.to_int() - '0'.to_int())
                 let _ = self.advance()
+
               }
               _ => break
             }
@@ -330,7 +347,8 @@ fn Tokenizer::parse_escape(self : Tokenizer) -> Result[TokenKind, String] {
   }
 }
 
-///| Parse a group opening (?...)
+///|
+/// Parse a group opening (?...)
 fn Tokenizer::parse_group_start(self : Tokenizer) -> Result[TokenKind, String] {
   // Already consumed (
   match self.peek() {
@@ -439,9 +457,14 @@ fn Tokenizer::parse_group_start(self : Tokenizer) -> Result[TokenKind, String] {
           let mut flags = ""
           while true {
             match self.peek() {
-              Some(f) if f == 'i' || f == 'm' || f == 's' || f == 'x' || f == '-' => {
+              Some(f) if f == 'i' ||
+                f == 'm' ||
+                f == 's' ||
+                f == 'x' ||
+                f == '-' => {
                 flags = flags + f.to_string()
                 let _ = self.advance()
+
               }
               _ => break
             }
@@ -451,10 +474,9 @@ fn Tokenizer::parse_group_start(self : Tokenizer) -> Result[TokenKind, String] {
               let _ = self.advance()
               Ok(FlagGroupScoped(flags))
             }
-            Some(')') => {
+            Some(')') =>
               // Don't consume ) here, it will be handled as GroupEnd
               Ok(FlagGroup(flags))
-            }
             _ => Err("Invalid flag group syntax")
           }
         }
@@ -467,7 +489,8 @@ fn Tokenizer::parse_group_start(self : Tokenizer) -> Result[TokenKind, String] {
   }
 }
 
-///| Tokenize a pattern string
+///|
+/// Tokenize a pattern string
 pub fn tokenize(source : String) -> Result[Array[Token], String] {
   let tokenizer = Tokenizer::new(source)
   while not(tokenizer.at_end()) {
@@ -528,62 +551,77 @@ pub fn tokenize(source : String) -> Result[Array[Token], String] {
               let _ = tokenizer.advance()
               tokenizer.add_token(CharClassNegate, tokenizer.pos - 1)
             }
+            // Handle `]` as first character in class (literal)
+            if tokenizer.peek() == Some(']') {
+              let bracket_start = tokenizer.pos
+              let _ = tokenizer.advance()
+              tokenizer.add_token(TokenKind::Char_(']'), bracket_start)
+            }
           }
           ']' => tokenizer.add_token(CharClassEnd, start)
-          // Quantifier range {n,m}
-          '{' => {
-            let mut min = 0
-            let mut max : Option[Int] = None
-            let mut has_comma = false
-            // Parse minimum
-            while true {
-              match tokenizer.peek() {
-                Some(d) if is_digit(d) => {
-                  min = min * 10 + (d.to_int() - '0'.to_int())
-                  let _ = tokenizer.advance()
-                }
-                _ => break
-              }
-            }
-            // Check for comma
-            if tokenizer.peek() == Some(',') {
-              has_comma = true
-              let _ = tokenizer.advance()
-              // Parse maximum
-              let mut max_val = 0
-              let mut has_max = false
-              while true {
-                match tokenizer.peek() {
-                  Some(d) if is_digit(d) => {
-                    max_val = max_val * 10 + (d.to_int() - '0'.to_int())
-                    has_max = true
-                    let _ = tokenizer.advance()
+          // Quantifier range {n,m} or literal {
+          '{' =>
+            // Check if this looks like a quantifier (starts with digit)
+            match tokenizer.peek() {
+              Some(d) if is_digit(d) => {
+                let mut min = 0
+                // Parse minimum
+                while true {
+                  match tokenizer.peek() {
+                    Some(d) if is_digit(d) => {
+                      min = min * 10 + (d.to_int() - '0'.to_int())
+                      let _ = tokenizer.advance()
+
+                    }
+                    _ => break
                   }
-                  _ => break
+                }
+                let mut max : Int? = None
+                // Check for comma
+                if tokenizer.peek() == Some(',') {
+                  let _ = tokenizer.advance()
+                  // Parse maximum
+                  let mut max_val = 0
+                  let mut has_max = false
+                  while true {
+                    match tokenizer.peek() {
+                      Some(d) if is_digit(d) => {
+                        max_val = max_val * 10 + (d.to_int() - '0'.to_int())
+                        has_max = true
+                        let _ = tokenizer.advance()
+
+                      }
+                      _ => break
+                    }
+                  }
+                  if has_max {
+                    max = Some(max_val)
+                  }
+                } else {
+                  // {n} is equivalent to {n,n}
+                  max = Some(min)
+                }
+                // Expect closing }
+                if tokenizer.peek() != Some('}') {
+                  // Not a valid quantifier, treat as literal
+                  tokenizer.pos = start + 1
+                  tokenizer.add_token(TokenKind::Char_('{'), start)
+                } else {
+                  let _ = tokenizer.advance()
+                  tokenizer.add_token(QuantifierRange(min, max), start)
+                  // Check for lazy or possessive modifier
+                  if tokenizer.peek() == Some('?') {
+                    let _ = tokenizer.advance()
+                    tokenizer.add_token(Lazy, tokenizer.pos - 1)
+                  } else if tokenizer.peek() == Some('+') {
+                    let _ = tokenizer.advance()
+                    tokenizer.add_token(Possessive, tokenizer.pos - 1)
+                  }
                 }
               }
-              if has_max {
-                max = Some(max_val)
-              }
-            } else {
-              // {n} is equivalent to {n,n}
-              max = Some(min)
+              // Not a quantifier, treat as literal character
+              _ => tokenizer.add_token(TokenKind::Char_('{'), start)
             }
-            // Expect closing }
-            if tokenizer.peek() != Some('}') {
-              return Err("Unterminated quantifier")
-            }
-            let _ = tokenizer.advance()
-            tokenizer.add_token(QuantifierRange(min, max), start)
-            // Check for lazy or possessive modifier
-            if tokenizer.peek() == Some('?') {
-              let _ = tokenizer.advance()
-              tokenizer.add_token(Lazy, tokenizer.pos - 1)
-            } else if tokenizer.peek() == Some('+') {
-              let _ = tokenizer.advance()
-              tokenizer.add_token(Possessive, tokenizer.pos - 1)
-            }
-          }
           // Escape sequence
           '\\' =>
             match tokenizer.parse_escape() {

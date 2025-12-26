@@ -5,7 +5,8 @@
 // POSIX Character Classes
 // ============================================
 
-///| POSIX class name to Unicode property/pattern mapping
+///|
+/// POSIX class name to Unicode property/pattern mapping
 /// Returns the equivalent Unicode pattern for each POSIX class
 pub fn posix_to_unicode(name : String, negated : Bool) -> String {
   let pattern = match name {
@@ -36,8 +37,9 @@ pub fn posix_to_unicode(name : String, negated : Bool) -> String {
 // JavaScript Unicode Properties (ES2024)
 // ============================================
 
-///| Map Oniguruma property name to JavaScript property name
-pub fn map_unicode_property(name : String) -> Option[String] {
+///|
+/// Map Oniguruma property name to JavaScript property name
+pub fn map_unicode_property(name : String) -> String? {
   // General Categories
   match name.to_lower() {
     // Letters
@@ -146,7 +148,8 @@ pub fn map_unicode_property(name : String) -> Option[String] {
   }
 }
 
-///| Normalize a Unicode property name (lowercase, remove underscores/hyphens)
+///|
+/// Normalize a Unicode property name (lowercase, remove underscores/hyphens)
 pub fn normalize_property_name(name : String) -> String {
   let mut result = ""
   for c in name {
@@ -162,14 +165,16 @@ pub fn normalize_property_name(name : String) -> String {
 // Case Folding
 // ============================================
 
-///| Special case folding pairs that differ from simple case conversion
+///|
+/// Special case folding pairs that differ from simple case conversion
 /// These are cases where Unicode case folding is more complex
 pub struct CaseFoldPair {
   lower : Int // Code point
   upper : Int // Code point
 }
 
-///| Get special case folding pairs
+///|
+/// Get special case folding pairs
 /// Returns pairs of code points that should be treated as equivalent
 /// when doing case-insensitive matching
 pub fn get_case_fold_pairs() -> Array[CaseFoldPair] {
@@ -194,7 +199,8 @@ pub fn get_case_fold_pairs() -> Array[CaseFoldPair] {
   ]
 }
 
-///| Check if a code point has special case folding behavior
+///|
+/// Check if a code point has special case folding behavior
 pub fn has_special_case_folding(cp : Int) -> Bool {
   match cp {
     0x00DF | 0x1E9E => true // ß, ẞ
@@ -212,8 +218,9 @@ pub fn has_special_case_folding(cp : Int) -> Bool {
 // Character Escapes
 // ============================================
 
-///| Map escape character to its meaning
-pub fn escape_char_value(c : Char) -> Option[Int] {
+///|
+/// Map escape character to its meaning
+pub fn escape_char_value(c : Char) -> Int? {
   match c {
     'n' => Some(0x0A) // newline
     'r' => Some(0x0D) // carriage return
@@ -227,16 +234,31 @@ pub fn escape_char_value(c : Char) -> Option[Int] {
   }
 }
 
-///| Check if a character is a regex metacharacter that needs escaping
+///|
+/// Check if a character is a regex metacharacter that needs escaping
 pub fn is_metachar(c : Char) -> Bool {
   match c {
-    '^' | '$' | '.' | '*' | '+' | '?' | '(' | ')' | '[' | ']' | '{' | '}' |
-    '|' | '\\' | '/' => true
+    '^'
+    | '$'
+    | '.'
+    | '*'
+    | '+'
+    | '?'
+    | '('
+    | ')'
+    | '['
+    | ']'
+    | '{'
+    | '}'
+    | '|'
+    | '\\'
+    | '/' => true
     _ => false
   }
 }
 
-///| Check if a character is valid in a character class without escaping
+///|
+/// Check if a character is valid in a character class without escaping
 pub fn is_safe_in_char_class(c : Char) -> Bool {
   match c {
     ']' | '\\' | '^' | '-' => false
@@ -248,28 +270,33 @@ pub fn is_safe_in_char_class(c : Char) -> Bool {
 // Code Point Utilities
 // ============================================
 
-///| Check if code point is in the BMP (Basic Multilingual Plane)
+///|
+/// Check if code point is in the BMP (Basic Multilingual Plane)
 pub fn is_bmp(cp : Int) -> Bool {
   cp >= 0 && cp <= 0xFFFF
 }
 
-///| Check if code point is a surrogate
+///|
+/// Check if code point is a surrogate
 pub fn is_surrogate(cp : Int) -> Bool {
   cp >= 0xD800 && cp <= 0xDFFF
 }
 
-///| Check if code point is a high surrogate
+///|
+/// Check if code point is a high surrogate
 pub fn is_high_surrogate(cp : Int) -> Bool {
   cp >= 0xD800 && cp <= 0xDBFF
 }
 
-///| Check if code point is a low surrogate
+///|
+/// Check if code point is a low surrogate
 pub fn is_low_surrogate(cp : Int) -> Bool {
   cp >= 0xDC00 && cp <= 0xDFFF
 }
 
-///| Convert code point to UTF-16 surrogate pair if needed
-pub fn to_utf16(cp : Int) -> (Int, Option[Int]) {
+///|
+/// Convert code point to UTF-16 surrogate pair if needed
+pub fn to_utf16(cp : Int) -> (Int, Int?) {
   if cp <= 0xFFFF {
     (cp, None)
   } else {
@@ -280,7 +307,8 @@ pub fn to_utf16(cp : Int) -> (Int, Option[Int]) {
   }
 }
 
-///| Format code point as hex escape (\xNN or \u{NNNN})
+///|
+/// Format code point as hex escape (\xNN or \u{NNNN})
 pub fn format_code_point(cp : Int) -> String {
   if cp <= 0xFF {
     let hex = cp.to_string() // TODO: proper hex formatting
