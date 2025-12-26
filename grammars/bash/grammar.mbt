@@ -1,0 +1,268 @@
+///| Auto-generated grammar module for bash
+///  Generated from bash.tmLanguage.json
+
+///|
+/// Get the bash grammar
+pub fn grammar() -> @lib.Grammar {
+  @lib.Grammar::new(
+    "source.shell",
+    name="shellscript",
+    file_types=[],
+    patterns=patterns(),
+  )
+}
+
+///|
+/// Get all patterns as GrammarRules
+fn patterns() -> Array[@lib.GrammarRule] {
+  [
+    @lib.GrammarRule::simple(
+      "[\\t ]*+(alias)[\\t ]*+((?:((?<!\\w)-\\w+)\\b[\\t ]*+)*)[\\t ]*+((?<!\\w)[-0-9A-Z_a-z]+(?!\\w))(?:(\\[)((?:(?:\\$?(?<!\\w)[-0-9A-Z_a-z]+(?!\\w)|@)|\\*)|(-?\\d+))(]))?(?:(?:(=)|(\\+=))|(-=))",
+    ),
+    @lib.GrammarRule::simple("(?=[\\t ]|$)|(?:(?:(?:(;)|(&&))|(\\|\\|))|(&))"),
+    @lib.GrammarRule::simple("(?<!\\w)-\\w+\\b"),
+    @lib.GrammarRule::simple("[\\t ]++(?![\\n#\\&(\\[|]|$|;)"),
+    @lib.GrammarRule::simple("(?=[\\t \\&;|]|$|[\\n)`])"),
+    @lib.GrammarRule::simple("[\\t ]*+([^\\t\\n \"$\\&-);<>\\\\`|]+(?!>))"),
+    @lib.GrammarRule::simple("\\*"),
+    @lib.GrammarRule::simple("(?<!\\w)\\b(true|false)\\b(?!\\w)"),
+    @lib.GrammarRule::simple("\\(\\("),
+    @lib.GrammarRule::simple("\\)\\s*\\)"),
+    @lib.GrammarRule::simple("\\("),
+    @lib.GrammarRule::simple("\\)"),
+    @lib.GrammarRule::simple("(\\[)([^]\\[]+)(])"),
+    @lib.GrammarRule::simple(
+      "[\\t ]*+((?<!\\w)[-0-9A-Z_a-z]+(?!\\w))(?:(\\[)((?:(?:\\$?(?<!\\w)[-0-9A-Z_a-z]+(?!\\w)|@)|\\*)|(-?\\d+))(]))?(?:(?:(=)|(\\+=))|(-=))[\\t ]*+(\\()",
+    ),
+    @lib.GrammarRule::simple("((?<!\\w)[-0-9A-Z_a-z]+(?!\\w))(=)"),
+    @lib.GrammarRule::simple("(\\[)(.+?)(])(=)"),
+    @lib.GrammarRule::simple("(?<!\\w)(?:continue|return|break)(?!\\w)"),
+    @lib.GrammarRule::simple(
+      "(?<!\\w)(?:unfunction|continue|autoload|unsetopt|bindkey|builtin|getopts|command|declare|unalias|history|unlimit|typeset|suspend|source|printf|unhash|disown|ulimit|return|which|alias|break|false|print|shift|times|umask|unset|read|type|exec|eval|wait|echo|dirs|jobs|kill|hash|stat|exit|test|trap|true|let|set|pwd|cd|fg|bg|fc|[.:])(?!/)(?!\\w)(?!-)",
+    ),
+    @lib.GrammarRule::simple("\\s*+(/\\*)"),
+    @lib.GrammarRule::simple("\\*/"),
+    @lib.GrammarRule::simple("\\b(?:true|false)\\b"),
+    @lib.GrammarRule::simple("\\b(case)\\b[\\t ]*+(.+?)[\\t ]*+\\b(in)\\b"),
+    @lib.GrammarRule::simple("\\besac\\b"),
+    @lib.GrammarRule::simple("[\\t ]*+(\\* *\\))"),
+    @lib.GrammarRule::simple("(?<!\\))(?![\\t ]*+(?:esac\\b|$))"),
+    @lib.GrammarRule::simple("(?=\\besac\\b)|(\\))"),
+    @lib.GrammarRule::simple("(?<=\\))"),
+    @lib.GrammarRule::simple("(;;)|(?=\\besac\\b)"),
+    @lib.GrammarRule::simple("\\+"),
+    @lib.GrammarRule::simple("\\?"),
+    @lib.GrammarRule::simple("@"),
+    @lib.GrammarRule::simple("\\|"),
+    @lib.GrammarRule::simple("\\\\."),
+    @lib.GrammarRule::simple("(?<=\\tin| in|[\\t ]|;;)\\("),
+    @lib.GrammarRule::simple("(?<=\\S)(\\()"),
+    @lib.GrammarRule::simple("\\["),
+    @lib.GrammarRule::simple("]"),
+    @lib.GrammarRule::simple("[^\\t\\n )*?@\\[|]"),
+    @lib.GrammarRule::simple("\\G"),
+    @lib.GrammarRule::simple("(?=[\\t \\&;|]|$|[\\n)`])|(?=<)"),
+    @lib.GrammarRule::simple(
+      "(?<!\\w)(?<=\\G|[\"')}])([^\\t\\n\\r \"\\&');->`{|]+)",
+    ),
+    @lib.GrammarRule::simple("(?:\\G|(?<![\\t\\n #\\&;{|]))(\\$?)((\")|('))"),
+    @lib.GrammarRule::simple("(?<!\\G)(?<=\\2)"),
+    @lib.GrammarRule::simple("(?=[\\n\\&);`{|}]|[\\t ]*#|])(?<!\\\\)"),
+    @lib.GrammarRule::simple("(?:^|[\\t ]++)(?:((#!).*)|((#).*))"),
+    @lib.GrammarRule::simple("(?<=\\s|^)\\{(?=\\s|$)"),
+    @lib.GrammarRule::simple("(?<=^|;)\\s*(})"),
+    @lib.GrammarRule::simple("\\G(?<=\")"),
+    @lib.GrammarRule::simple("\""),
+    @lib.GrammarRule::simple("\\\\[\\n\"$\\\\`]"),
+    @lib.GrammarRule::simple("\\G(?<=')"),
+    @lib.GrammarRule::simple("'"),
+    @lib.GrammarRule::simple(
+      "(?<=^|[\\t \\&;])(?:then|elif|else|done|end|do|if|fi)(?=[\\t \\&;]|$)",
+    ),
+    @lib.GrammarRule::simple(
+      "\\b(for)\\b[\\t ]*+((?<!\\w)[-0-9A-Z_a-z]+(?!\\w))[\\t ]*+\\b(in)\\b",
+    ),
+    @lib.GrammarRule::simple("\\b(for)\\b"),
+    @lib.GrammarRule::simple(
+      "[\\t ]*+(?:\\b(function)\\b[\\t ]*+([^\\t\\n\\r \"'()=]+)(?:(\\()[\\t ]*+(\\)))?|([^\\t\\n\\r \"'()=]+)[\\t ]*+(\\()[\\t ]*+(\\)))",
+    ),
+    @lib.GrammarRule::simple("(?<=[)}])"),
+    @lib.GrammarRule::simple("\\G[\\t\\n ]"),
+    @lib.GrammarRule::simple("\\{"),
+    @lib.GrammarRule::simple("}"),
+    @lib.GrammarRule::simple(
+      "((?<!<)<<-)[\\t ]*+([\"'])[\\t ]*+([^\"']+?)(?=[\"\\&';<\\s])(\\2)(.*)",
+    ),
+    @lib.GrammarRule::simple("^\\t*\\3(?=[\\&;\\s]|$)"),
+    @lib.GrammarRule::simple(
+      "((?<!<)<<(?!<))[\\t ]*+([\"'])[\\t ]*+([^\"']+?)(?=[\"\\&';<\\s])(\\2)(.*)",
+    ),
+    @lib.GrammarRule::simple("^\\3(?=[\\&;\\s]|$)"),
+    @lib.GrammarRule::simple(
+      "((?<!<)<<-)[\\t ]*+([^\\t \"']+)(?=[\"\\&';<\\s])(.*)",
+    ),
+    @lib.GrammarRule::simple("^\\t*\\2(?=[\\&;\\s]|$)"),
+    @lib.GrammarRule::simple(
+      "((?<!<)<<(?!<))[\\t ]*+([^\\t \"']+)(?=[\"\\&';<\\s])(.*)",
+    ),
+    @lib.GrammarRule::simple("^\\2(?=[\\&;\\s]|$)"),
+    @lib.GrammarRule::simple("(<<<)\\s*(('))"),
+    @lib.GrammarRule::simple("(')"),
+    @lib.GrammarRule::simple("(<<<)\\s*((\"))"),
+    @lib.GrammarRule::simple("(\")"),
+    @lib.GrammarRule::simple("(<<<)\\s*(([^)\\\\\\s]|\\\\.)+)"),
+    @lib.GrammarRule::simple("(/\\*)((?:[^*]|\\*++[^/])*+(\\*++/))"),
+    @lib.GrammarRule::simple("`"),
+    @lib.GrammarRule::simple("\\\\[$\\\\`]"),
+    @lib.GrammarRule::simple("(?<=\\W)(?=#)(?!#\\{)"),
+    @lib.GrammarRule::simple("(?!\\G)"),
+    @lib.GrammarRule::simple("#"),
+    @lib.GrammarRule::simple("(?=`)"),
+    @lib.GrammarRule::simple(
+      "(?<=^|[\\&;\\s])(then|else|elif|fi|for|in|do|done|select|continue|esac|while|until|return)(?=[\\&;\\s]|$)",
+    ),
+    @lib.GrammarRule::simple(
+      "(?<=^|[\\&;\\s])(?:export|declare|typeset|local|readonly)(?=[\\&;\\s]|$)",
+    ),
+    @lib.GrammarRule::simple("\\s*+(//)"),
+    @lib.GrammarRule::simple("(?<=\\n)(?<!\\\\\\n)"),
+    @lib.GrammarRule::simple("\\\\(?=\\n)"),
+    @lib.GrammarRule::simple("=[=~]?|!=?|[<>]|&&|\\|\\|"),
+    @lib.GrammarRule::simple(
+      "(?<!\\S)-(nt|ot|ef|eq|ne|l[et]|g[et]|[GLNOSa-hknopr-uwxz])\\b",
+    ),
+    @lib.GrammarRule::simple("\\[\\["),
+    @lib.GrammarRule::simple("]]"),
+    @lib.GrammarRule::simple(
+      "(?<=^|[\\&;\\s])(for)\\s+(.+?)\\s+(in)(?=[\\&;\\s]|$)",
+    ),
+    @lib.GrammarRule::simple("(?<=^|[\\&;\\s])done(?=[\\&;\\s]|$|\\))"),
+    @lib.GrammarRule::simple("(?<=^|[\\&;\\s])(while|until)(?=[\\&;\\s]|$)"),
+    @lib.GrammarRule::simple(
+      "(?<=^|[\\&;\\s])(select)\\s+((?:[^\\\\\\s]|\\\\.)+)(?=[\\&;\\s]|$)",
+    ),
+    @lib.GrammarRule::simple("(?<=^|[\\&;\\s])(done)(?=[\\&;\\s]|$|\\))"),
+    @lib.GrammarRule::simple("(?<=^|[\\&;\\s])if(?=[\\&;\\s]|$)"),
+    @lib.GrammarRule::simple("(?<=^|[\\&;\\s])fi(?=[\\&;\\s]|$)"),
+    @lib.GrammarRule::simple(
+      "\\+{1,2}|-{1,2}|[!~]|\\*{1,2}|[%/]|<[<=]?|>[=>]?|==|!=|^|\\|{1,2}|&{1,2}|[,:=?]|[-%\\&*+/^|]=|<<=|>>=",
+    ),
+    @lib.GrammarRule::simple("0[Xx]\\h+"),
+    @lib.GrammarRule::simple(";"),
+    @lib.GrammarRule::simple("0\\d+"),
+    @lib.GrammarRule::simple("\\d{1,2}#[0-9@-Z_a-z]+"),
+    @lib.GrammarRule::simple("\\d+"),
+    @lib.GrammarRule::simple("(?<!\\w)[0-9A-Z_a-z]+(?!\\w)"),
+    @lib.GrammarRule::simple("(?<![^\\t ])(\\{)(?![$\\w])"),
+    @lib.GrammarRule::simple(
+      "(?<=^|[\\t \\&;])(?:readonly|declare|typeset|export|local)(?=[\\t \\&;]|$)",
+    ),
+    @lib.GrammarRule::simple(
+      "((?<!\\w)[-0-9A-Z_a-z]+(?!\\w))(?:(\\[)((?:(?:\\$?(?<!\\w)[-0-9A-Z_a-z]+(?!\\w)|@)|\\*)|(-?\\d+))(]))?(?:(?:(=)|(\\+=))|(-=))?(?:(?<=[\\t =]|^|[(\\[{])(?:(?:(?:(?:(?:(0[Xx]\\h+)|(0\\d+))|(\\d{1,2}#[0-9@-Z_a-z]+))|(-?\\d+\\.\\d+))|(-?\\d+(?:\\.\\d+)+))|(-?\\d+))(?=[\\t ]|$|[);}]))?",
+    ),
+    @lib.GrammarRule::simple(
+      "[\\t ]*+((?<!\\w)[-0-9A-Z_a-z]+(?!\\w))(?:(\\[)((?:(?:\\$?(?<!\\w)[-0-9A-Z_a-z]+(?!\\w)|@)|\\*)|(-?\\d+))(]))?(?:(?:(=)|(\\+=))|(-=))",
+    ),
+    @lib.GrammarRule::simple("(?<=[\\t ])(?![\\t ]|\\w+=)"),
+    @lib.GrammarRule::simple("(?:(?:(;)|(&&))|(\\|\\|))|(&)"),
+    @lib.GrammarRule::simple(
+      "(?<=[\\t =]|^|[(\\[{])(?:(?:(?:(?:(?:(0[Xx]\\h+)|(0\\d+))|(\\d{1,2}#[0-9@-Z_a-z]+))|(-?\\d+\\.\\d+))|(-?\\d+(?:\\.\\d+)+))|(-?\\d+))(?=[\\t ]|$|[);}])",
+    ),
+    @lib.GrammarRule::simple("[\\t ]++(-)((?![\\n!#\\&()<>\\[{|]|$|[\\t ;]))"),
+    @lib.GrammarRule::simple(
+      "(?=[\\t ])|(?=[\\n\\&);`{|}]|[\\t ]*#|])(?<!\\\\)",
+    ),
+    @lib.GrammarRule::simple("(?<=[:=\\s]|^)~"),
+    @lib.GrammarRule::simple("[*?]"),
+    @lib.GrammarRule::simple("([!*+?@])(\\()"),
+    @lib.GrammarRule::simple("(?<=^|[\\&;\\s])(time)(?=[\\&;\\s]|$)"),
+    @lib.GrammarRule::simple("[!|]"),
+    @lib.GrammarRule::simple("(>>?)[\\t ]*+([^\\t\\n \"$\\&-);<>\\\\`|]+)"),
+    @lib.GrammarRule::simple("(?<=[\\t ])(?:(1)|(2)|(\\d+))(?=>)"),
+    @lib.GrammarRule::simple("[<>]\\("),
+    @lib.GrammarRule::simple(
+      "(?<![<>])(&>|\\d*>&\\d*|\\d*(>>|[<>])|\\d*<&|\\d*<>)(?![<>])",
+    ),
+    @lib.GrammarRule::simple("=~"),
+    @lib.GrammarRule::simple(".+"),
+    @lib.GrammarRule::simple("(?:[\\t ]++-\\w+)*"),
+    @lib.GrammarRule::simple("[\\t ]++(-)(\\w+)"),
+    @lib.GrammarRule::simple("[^\\t\\n \"$\\&-);<>\\\\`|]"),
+    @lib.GrammarRule::simple("!|:[-=?]?|[*@]|##?|%%|[%/]"),
+    @lib.GrammarRule::simple("\\$?\""),
+    @lib.GrammarRule::simple("\\$'"),
+    @lib.GrammarRule::simple("\\\\['\\\\abefnrtv]"),
+    @lib.GrammarRule::simple("\\\\[0-9]{3}\""),
+    @lib.GrammarRule::simple("\\\\x\\h{2}\""),
+    @lib.GrammarRule::simple("\\\\c.\""),
+    @lib.GrammarRule::simple("\\$\\("),
+    @lib.GrammarRule::simple("(?<=^|[\\&;\\s])[.:](?=[\\&;\\s]|$)"),
+    @lib.GrammarRule::simple("(\\$)(@(?!\\w))"),
+    @lib.GrammarRule::simple("(\\$)([0-9](?!\\w))"),
+    @lib.GrammarRule::simple("(\\$)([-!#$*0?_](?!\\w))"),
+    @lib.GrammarRule::simple("(\\$)(\\{)[\\t ]*+(?=\\d)"),
+    @lib.GrammarRule::simple("[0-9]+"),
+    @lib.GrammarRule::simple("(?<!\\w)[-0-9A-Z_a-z]+(?!\\w)"),
+    @lib.GrammarRule::simple("(\\$)(\\{)"),
+    @lib.GrammarRule::simple("(\\$)(\\w+(?!\\w))"),
+    @lib.GrammarRule::simple("\\b(while)\\b"),
+  ]
+}
+
+///|
+/// Get all raw pattern strings
+pub fn all_patterns() -> Array[String] {
+  [
+    "[\\t ]*+(alias)[\\t ]*+((?:((?<!\\w)-\\w+)\\b[\\t ]*+)*)[\\t ]*+((?<!\\w)[-0-9A-Z_a-z]+(?!\\w))(?:(\\[)((?:(?:\\$?(?<!\\w)[-0-9A-Z_a-z]+(?!\\w)|@)|\\*)|(-?\\d+))(]))?(?:(?:(=)|(\\+=))|(-=))",
+    "(?=[\\t ]|$)|(?:(?:(?:(;)|(&&))|(\\|\\|))|(&))", "(?<!\\w)-\\w+\\b", "[\\t ]++(?![\\n#\\&(\\[|]|$|;)",
+    "(?=[\\t \\&;|]|$|[\\n)`])", "[\\t ]*+([^\\t\\n \"$\\&-);<>\\\\`|]+(?!>))", "\\*",
+    "(?<!\\w)\\b(true|false)\\b(?!\\w)", "\\(\\(", "\\)\\s*\\)", "\\(", "\\)", "(\\[)([^]\\[]+)(])",
+    "[\\t ]*+((?<!\\w)[-0-9A-Z_a-z]+(?!\\w))(?:(\\[)((?:(?:\\$?(?<!\\w)[-0-9A-Z_a-z]+(?!\\w)|@)|\\*)|(-?\\d+))(]))?(?:(?:(=)|(\\+=))|(-=))[\\t ]*+(\\()",
+    "((?<!\\w)[-0-9A-Z_a-z]+(?!\\w))(=)", "(\\[)(.+?)(])(=)", "(?<!\\w)(?:continue|return|break)(?!\\w)",
+    "(?<!\\w)(?:unfunction|continue|autoload|unsetopt|bindkey|builtin|getopts|command|declare|unalias|history|unlimit|typeset|suspend|source|printf|unhash|disown|ulimit|return|which|alias|break|false|print|shift|times|umask|unset|read|type|exec|eval|wait|echo|dirs|jobs|kill|hash|stat|exit|test|trap|true|let|set|pwd|cd|fg|bg|fc|[.:])(?!/)(?!\\w)(?!-)",
+    "\\s*+(/\\*)", "\\*/", "\\b(?:true|false)\\b", "\\b(case)\\b[\\t ]*+(.+?)[\\t ]*+\\b(in)\\b",
+    "\\besac\\b", "[\\t ]*+(\\* *\\))", "(?<!\\))(?![\\t ]*+(?:esac\\b|$))", "(?=\\besac\\b)|(\\))",
+    "(?<=\\))", "(;;)|(?=\\besac\\b)", "\\+", "\\?", "@", "\\|", "\\\\.", "(?<=\\tin| in|[\\t ]|;;)\\(",
+    "(?<=\\S)(\\()", "\\[", "]", "[^\\t\\n )*?@\\[|]", "\\G", "(?=[\\t \\&;|]|$|[\\n)`])|(?=<)",
+    "(?<!\\w)(?<=\\G|[\"')}])([^\\t\\n\\r \"\\&');->`{|]+)", "(?:\\G|(?<![\\t\\n #\\&;{|]))(\\$?)((\")|('))",
+    "(?<!\\G)(?<=\\2)", "(?=[\\n\\&);`{|}]|[\\t ]*#|])(?<!\\\\)", "(?:^|[\\t ]++)(?:((#!).*)|((#).*))",
+    "(?<=\\s|^)\\{(?=\\s|$)", "(?<=^|;)\\s*(})", "\\G(?<=\")", "\"", "\\\\[\\n\"$\\\\`]",
+    "\\G(?<=')", "'", "(?<=^|[\\t \\&;])(?:then|elif|else|done|end|do|if|fi)(?=[\\t \\&;]|$)",
+    "\\b(for)\\b[\\t ]*+((?<!\\w)[-0-9A-Z_a-z]+(?!\\w))[\\t ]*+\\b(in)\\b", "\\b(for)\\b",
+    "[\\t ]*+(?:\\b(function)\\b[\\t ]*+([^\\t\\n\\r \"'()=]+)(?:(\\()[\\t ]*+(\\)))?|([^\\t\\n\\r \"'()=]+)[\\t ]*+(\\()[\\t ]*+(\\)))",
+    "(?<=[)}])", "\\G[\\t\\n ]", "\\{", "}", "((?<!<)<<-)[\\t ]*+([\"'])[\\t ]*+([^\"']+?)(?=[\"\\&';<\\s])(\\2)(.*)",
+    "^\\t*\\3(?=[\\&;\\s]|$)", "((?<!<)<<(?!<))[\\t ]*+([\"'])[\\t ]*+([^\"']+?)(?=[\"\\&';<\\s])(\\2)(.*)",
+    "^\\3(?=[\\&;\\s]|$)", "((?<!<)<<-)[\\t ]*+([^\\t \"']+)(?=[\"\\&';<\\s])(.*)",
+    "^\\t*\\2(?=[\\&;\\s]|$)", "((?<!<)<<(?!<))[\\t ]*+([^\\t \"']+)(?=[\"\\&';<\\s])(.*)",
+    "^\\2(?=[\\&;\\s]|$)", "(<<<)\\s*(('))", "(')", "(<<<)\\s*((\"))", "(\")", "(<<<)\\s*(([^)\\\\\\s]|\\\\.)+)",
+    "(/\\*)((?:[^*]|\\*++[^/])*+(\\*++/))", "`", "\\\\[$\\\\`]", "(?<=\\W)(?=#)(?!#\\{)",
+    "(?!\\G)", "#", "(?=`)", "(?<=^|[\\&;\\s])(then|else|elif|fi|for|in|do|done|select|continue|esac|while|until|return)(?=[\\&;\\s]|$)",
+    "(?<=^|[\\&;\\s])(?:export|declare|typeset|local|readonly)(?=[\\&;\\s]|$)", "\\s*+(//)",
+    "(?<=\\n)(?<!\\\\\\n)", "\\\\(?=\\n)", "=[=~]?|!=?|[<>]|&&|\\|\\|", "(?<!\\S)-(nt|ot|ef|eq|ne|l[et]|g[et]|[GLNOSa-hknopr-uwxz])\\b",
+    "\\[\\[", "]]", "(?<=^|[\\&;\\s])(for)\\s+(.+?)\\s+(in)(?=[\\&;\\s]|$)", "(?<=^|[\\&;\\s])done(?=[\\&;\\s]|$|\\))",
+    "(?<=^|[\\&;\\s])(while|until)(?=[\\&;\\s]|$)", "(?<=^|[\\&;\\s])(select)\\s+((?:[^\\\\\\s]|\\\\.)+)(?=[\\&;\\s]|$)",
+    "(?<=^|[\\&;\\s])(done)(?=[\\&;\\s]|$|\\))", "(?<=^|[\\&;\\s])if(?=[\\&;\\s]|$)",
+    "(?<=^|[\\&;\\s])fi(?=[\\&;\\s]|$)", "\\+{1,2}|-{1,2}|[!~]|\\*{1,2}|[%/]|<[<=]?|>[=>]?|==|!=|^|\\|{1,2}|&{1,2}|[,:=?]|[-%\\&*+/^|]=|<<=|>>=",
+    "0[Xx]\\h+", ";", "0\\d+", "\\d{1,2}#[0-9@-Z_a-z]+", "\\d+", "(?<!\\w)[0-9A-Z_a-z]+(?!\\w)",
+    "(?<![^\\t ])(\\{)(?![$\\w])", "(?<=^|[\\t \\&;])(?:readonly|declare|typeset|export|local)(?=[\\t \\&;]|$)",
+    "((?<!\\w)[-0-9A-Z_a-z]+(?!\\w))(?:(\\[)((?:(?:\\$?(?<!\\w)[-0-9A-Z_a-z]+(?!\\w)|@)|\\*)|(-?\\d+))(]))?(?:(?:(=)|(\\+=))|(-=))?(?:(?<=[\\t =]|^|[(\\[{])(?:(?:(?:(?:(?:(0[Xx]\\h+)|(0\\d+))|(\\d{1,2}#[0-9@-Z_a-z]+))|(-?\\d+\\.\\d+))|(-?\\d+(?:\\.\\d+)+))|(-?\\d+))(?=[\\t ]|$|[);}]))?",
+    "[\\t ]*+((?<!\\w)[-0-9A-Z_a-z]+(?!\\w))(?:(\\[)((?:(?:\\$?(?<!\\w)[-0-9A-Z_a-z]+(?!\\w)|@)|\\*)|(-?\\d+))(]))?(?:(?:(=)|(\\+=))|(-=))",
+    "(?<=[\\t ])(?![\\t ]|\\w+=)", "(?:(?:(;)|(&&))|(\\|\\|))|(&)", "(?<=[\\t =]|^|[(\\[{])(?:(?:(?:(?:(?:(0[Xx]\\h+)|(0\\d+))|(\\d{1,2}#[0-9@-Z_a-z]+))|(-?\\d+\\.\\d+))|(-?\\d+(?:\\.\\d+)+))|(-?\\d+))(?=[\\t ]|$|[);}])",
+    "[\\t ]++(-)((?![\\n!#\\&()<>\\[{|]|$|[\\t ;]))", "(?=[\\t ])|(?=[\\n\\&);`{|}]|[\\t ]*#|])(?<!\\\\)",
+    "(?<=[:=\\s]|^)~", "[*?]", "([!*+?@])(\\()", "(?<=^|[\\&;\\s])(time)(?=[\\&;\\s]|$)",
+    "[!|]", "(>>?)[\\t ]*+([^\\t\\n \"$\\&-);<>\\\\`|]+)", "(?<=[\\t ])(?:(1)|(2)|(\\d+))(?=>)",
+    "[<>]\\(", "(?<![<>])(&>|\\d*>&\\d*|\\d*(>>|[<>])|\\d*<&|\\d*<>)(?![<>])", "=~",
+    ".+", "(?:[\\t ]++-\\w+)*", "[\\t ]++(-)(\\w+)", "[^\\t\\n \"$\\&-);<>\\\\`|]",
+    "!|:[-=?]?|[*@]|##?|%%|[%/]", "\\$?\"", "\\$'", "\\\\['\\\\abefnrtv]", "\\\\[0-9]{3}\"",
+    "\\\\x\\h{2}\"", "\\\\c.\"", "\\$\\(", "(?<=^|[\\&;\\s])[.:](?=[\\&;\\s]|$)",
+    "(\\$)(@(?!\\w))", "(\\$)([0-9](?!\\w))", "(\\$)([-!#$*0?_](?!\\w))", "(\\$)(\\{)[\\t ]*+(?=\\d)",
+    "[0-9]+", "(?<!\\w)[-0-9A-Z_a-z]+(?!\\w)", "(\\$)(\\{)", "(\\$)(\\w+(?!\\w))",
+    "\\b(while)\\b",
+  ]
+}
+
+///|
+/// Number of patterns in this grammar
+pub fn pattern_count() -> Int {
+  144
+}

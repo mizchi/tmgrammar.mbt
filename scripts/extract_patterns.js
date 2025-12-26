@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Extract regex patterns from TextMate grammar JSON files
-// and generate MoonBit test files
+// and generate MoonBit test files and grammar modules
 
 const fs = require('fs');
 const path = require('path');
@@ -68,9 +68,6 @@ function generateMoonBitTest(langName, patterns) {
     // Skip very long patterns (likely to be complex)
     if (pattern.length > 500) continue;
 
-    // Skip patterns with backreferences for now (may need tm_grammar mode)
-    // if (/\\[1-9]/.test(pattern)) continue;
-
     const testName = generateTestName(pattern, index);
     const escaped = escapeForMoonBit(pattern);
 
@@ -82,7 +79,7 @@ function generateMoonBitTest(langName, patterns) {
     lines.push(`    Err(e) => {`);
     lines.push(`      println("Pattern: \\{pattern}")`);
     lines.push(`      println("Error: \\{e}")`);
-    lines.push(`      fail!("Failed to convert pattern")`);
+    lines.push(`      fail("Failed to convert pattern")`);
     lines.push(`    }`);
     lines.push(`  }`);
     lines.push(`}`);
@@ -90,6 +87,70 @@ function generateMoonBitTest(langName, patterns) {
 
     index++;
   }
+
+  return lines.join('\n');
+}
+
+// Generate grammar module file with the grammar data
+function generateGrammarModule(langName, grammar, patterns) {
+  const scopeName = grammar.scopeName || `source.${langName}`;
+  const displayName = grammar.name || langName;
+  const fileTypes = grammar.fileTypes || [];
+
+  const lines = [
+    `///| Auto-generated grammar module for ${langName}`,
+    `///  Generated from ${langName}.tmLanguage.json`,
+    '',
+    `///|`,
+    `/// Get the ${langName} grammar`,
+    `pub fn grammar() -> @lib.Grammar {`,
+    `  @lib.Grammar::new(`,
+    `    "${escapeForMoonBit(scopeName)}",`,
+    `    name="${escapeForMoonBit(displayName)}",`,
+    `    file_types=[${fileTypes.map(ft => `"${escapeForMoonBit(ft)}"`).join(', ')}],`,
+    `    patterns=patterns(),`,
+    `  )`,
+    `}`,
+    '',
+    `///|`,
+    `/// Get all patterns as GrammarRules`,
+    `fn patterns() -> Array[@lib.GrammarRule] {`,
+    `  [`,
+  ];
+
+  // Add pattern rules
+  for (const pattern of patterns) {
+    if (pattern.length > 500) continue;
+    const escaped = escapeForMoonBit(pattern);
+    lines.push(`    @lib.GrammarRule::simple("${escaped}"),`);
+  }
+
+  lines.push(`  ]`);
+  lines.push(`}`);
+  lines.push('');
+
+  // Add convenience function to get all raw patterns
+  lines.push(`///|`);
+  lines.push(`/// Get all raw pattern strings`);
+  lines.push(`pub fn all_patterns() -> Array[String] {`);
+  lines.push(`  [`);
+  for (const pattern of patterns) {
+    if (pattern.length > 500) continue;
+    const escaped = escapeForMoonBit(pattern);
+    lines.push(`    "${escaped}",`);
+  }
+  lines.push(`  ]`);
+  lines.push(`}`);
+  lines.push('');
+
+  // Add pattern count
+  const count = [...patterns].filter(p => p.length <= 500).length;
+  lines.push(`///|`);
+  lines.push(`/// Number of patterns in this grammar`);
+  lines.push(`pub fn pattern_count() -> Int {`);
+  lines.push(`  ${count}`);
+  lines.push(`}`);
+  lines.push('');
 
   return lines.join('\n');
 }
@@ -108,7 +169,12 @@ function processGrammar(grammarPath, outputDir) {
   const testPath = path.join(outputDir, `${langName}_test.mbt`);
   fs.writeFileSync(testPath, testContent);
 
-  // Generate moon.pkg.json
+  // Generate grammar module
+  const grammarContent = generateGrammarModule(langName, grammar, patterns);
+  const grammarModulePath = path.join(outputDir, `grammar.mbt`);
+  fs.writeFileSync(grammarModulePath, grammarContent);
+
+  // Generate moon.pkg.json with proper exports
   const pkgJson = {
     "import": [
       { "path": "mizchi/oniguruma_to_mbt", "alias": "lib" }
@@ -139,3 +205,4 @@ for (const lang of languages) {
 }
 
 console.log(`\nTotal: ${totalPatterns} patterns across ${languages.length} languages`);
+console.log('Generated grammar.mbt modules for each language.');

@@ -104,6 +104,73 @@ let details = to_regexp_details("pattern", flags="i")
 // details.flags: String
 ```
 
+## Grammar Plugin System
+
+Each language grammar is available as a separate module, allowing you to load only the languages you need:
+
+```json
+{
+  "import": [
+    "mizchi/oniguruma_to_mbt",
+    { "path": "mizchi/oniguruma_to_mbt/grammars/javascript", "alias": "js_grammar" },
+    { "path": "mizchi/oniguruma_to_mbt/grammars/typescript", "alias": "ts_grammar" }
+  ]
+}
+```
+
+```moonbit
+// Get grammar definition
+///|
+let js = @js_grammar.grammar()
+
+// Compile all patterns to JS RegExp
+
+///|
+let compiled = js.compile()
+
+// Access raw patterns
+
+///|
+let patterns = @js_grammar.all_patterns()
+
+///|
+let count = @js_grammar.pattern_count()
+```
+
+### Available Grammar Modules
+
+- `grammars/javascript` - JavaScript/JSX
+- `grammars/typescript` - TypeScript/TSX
+- `grammars/python` - Python
+- `grammars/rust` - Rust
+- `grammars/go` - Go
+- `grammars/c` - C
+- `grammars/cpp` - C++
+- `grammars/java` - Java
+- `grammars/ruby` - Ruby
+- `grammars/php` - PHP
+- `grammars/swift` - Swift
+- `grammars/kotlin` - Kotlin
+- `grammars/scala` - Scala
+- `grammars/lua` - Lua
+- `grammars/sql` - SQL
+- `grammars/html` - HTML
+- `grammars/css` - CSS
+- `grammars/scss` - SCSS
+- `grammars/json` - JSON
+- `grammars/yaml` - YAML
+- `grammars/toml` - TOML
+- `grammars/xml` - XML
+- `grammars/markdown` - Markdown
+- `grammars/bash` - Bash/Shell
+- `grammars/docker` - Dockerfile
+- `grammars/make` - Makefile
+- `grammars/vim` - Vim script
+- `grammars/graphql` - GraphQL
+- `grammars/vue` - Vue
+- `grammars/svelte` - Svelte
+- `grammars/moonbit` - MoonBit
+
 ## Supported Features
 
 - Literals and escape sequences
