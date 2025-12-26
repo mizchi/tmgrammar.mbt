@@ -6,14 +6,13 @@
 priv struct Parser {
   tokens : Array[Token]
   mut pos : Int
-  mut capture_count : Int
   captures : Array[String?] // name for each capture group
 }
 
 ///|
 /// Create a new parser
 fn Parser::new(tokens : Array[Token]) -> Parser {
-  { tokens, pos: 0, capture_count: 0, captures: [] }
+  { tokens, pos: 0, captures: [] }
 }
 
 ///|
@@ -85,15 +84,6 @@ fn Parser::is_char_class_end(self : Parser) -> Bool {
 fn Parser::is_char_class_negate(self : Parser) -> Bool {
   match self.peek() {
     CharClassNegate => true
-    _ => false
-  }
-}
-
-///|
-/// Check if current token is CharClassRange
-fn Parser::is_char_class_range(self : Parser) -> Bool {
-  match self.peek() {
-    CharClassRange => true
     _ => false
   }
 }
@@ -551,12 +541,9 @@ fn Parser::parse_char_class_element(
 ///|
 /// Parse a group
 fn Parser::parse_group(self : Parser, kind : GroupKind) -> Result[Node, String] {
-  // Track capture number for capturing groups
+  // Track capture name for capturing groups
   match kind {
-    Capturing(name) => {
-      self.capture_count += 1
-      self.captures.push(name)
-    }
+    Capturing(name) => self.captures.push(name)
     _ => ()
   }
   match self.parse_pattern() {

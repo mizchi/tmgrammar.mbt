@@ -92,40 +92,14 @@ fn hex_digit_value(c : Char) -> Int? {
 }
 
 ///|
-/// Parse an octal digit
-fn octal_digit_value(c : Char) -> Int? {
-  match c {
-    '0' => Some(0)
-    '1' => Some(1)
-    '2' => Some(2)
-    '3' => Some(3)
-    '4' => Some(4)
-    '5' => Some(5)
-    '6' => Some(6)
-    '7' => Some(7)
-    _ => None
-  }
-}
-
-///|
 /// Check if character is a digit
 fn is_digit(c : Char) -> Bool {
   c >= '0' && c <= '9'
 }
 
 ///|
-/// Check if character is a word character
-fn is_word_char(c : Char) -> Bool {
-  (c >= 'a' && c <= 'z') ||
-  (c >= 'A' && c <= 'Z') ||
-  (c >= '0' && c <= '9') ||
-  c == '_'
-}
-
-///|
 /// Parse escape sequence
 fn Tokenizer::parse_escape(self : Tokenizer) -> Result[TokenKind, String] {
-  let start = self.pos
   match self.advance() {
     None => Err("Unexpected end of input after backslash")
     Some(c) =>

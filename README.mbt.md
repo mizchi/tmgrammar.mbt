@@ -120,6 +120,7 @@ Each language grammar is available as a separate module, allowing you to load on
 
 ```moonbit
 // Get grammar definition
+
 ///|
 let js = @js_grammar.grammar()
 
