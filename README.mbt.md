@@ -4,6 +4,8 @@ TextMate grammar based syntax highlighter for MoonBit.
 
 Built on [oniguruma-to-es](https://github.com/slevithan/oniguruma-to-es) - converts Oniguruma regex patterns to JavaScript RegExp compatible patterns.
 
+**Supported targets:** js, wasm, native
+
 ## Installation
 
 ```bash
