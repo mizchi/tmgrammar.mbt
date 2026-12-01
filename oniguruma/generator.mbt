@@ -8,7 +8,7 @@ pub fn generate(regex : Regex, target : Target) -> RegExpDetails {
   generate_node_to_buf(regex.pattern, target, buf)
   let pattern = buf.to_string()
   let flags = generate_flags(regex.flags, target)
-  { pattern, flags }
+  { pattern, flags, }
 }
 
 ///|
@@ -407,7 +407,7 @@ fn write_escaped_char_in_class(c : Char, buf : StringBuilder) -> Unit {
 
 ///|
 /// Write code point as escape sequence to buffer
-fn write_codepoint(cp : Int, buf : StringBuilder) -> Unit {
+fn write_codepoint(cp : Int32, buf : StringBuilder) -> Unit {
   if cp <= 0x7F {
     match cp {
       0x0A => buf.write_string("\\n")
@@ -440,7 +440,7 @@ let hex_digits : FixedArray[Char] = [
 
 ///|
 /// Write hex number to buffer with minimum digits
-fn write_hex(n : Int, min_digits : Int, buf : StringBuilder) -> Unit {
+fn write_hex(n : Int32, min_digits : Int32, buf : StringBuilder) -> Unit {
   // Calculate number of digits needed
   let mut digits_needed = 0
   let mut temp = n

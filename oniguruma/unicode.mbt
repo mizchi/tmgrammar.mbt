@@ -169,8 +169,8 @@ pub fn normalize_property_name(name : String) -> String {
 /// Special case folding pairs that differ from simple case conversion
 /// These are cases where Unicode case folding is more complex
 pub struct CaseFoldPair {
-  lower : Int // Code point
-  upper : Int // Code point
+  lower : Int32 // Code point
+  upper : Int32 // Code point
 }
 
 ///|
@@ -180,28 +180,28 @@ pub struct CaseFoldPair {
 pub fn get_case_fold_pairs() -> Array[CaseFoldPair] {
   [
     // German sharp s
-    { lower: 0x00DF, upper: 0x1E9E }, // ß ↔ ẞ
+    { lower: 0x00DF, upper: 0x1E9E, }, // ß ↔ ẞ
     // Long s
-    { lower: 0x0073, upper: 0x017F }, // s ↔ ſ
+    { lower: 0x0073, upper: 0x017F, }, // s ↔ ſ
     // Kelvin sign
-    { lower: 0x006B, upper: 0x212A }, // k ↔ K (Kelvin)
+    { lower: 0x006B, upper: 0x212A, }, // k ↔ K (Kelvin)
     // Angstrom sign
-    { lower: 0x00E5, upper: 0x212B }, // å ↔ Å (Angstrom)
+    { lower: 0x00E5, upper: 0x212B, }, // å ↔ Å (Angstrom)
     // Greek small letter iota with dialytika and tonos
-    { lower: 0x0390, upper: 0x0390 }, // ΐ (no uppercase)
+    { lower: 0x0390, upper: 0x0390, }, // ΐ (no uppercase)
     // Greek small letter upsilon with dialytika and tonos
-    { lower: 0x03B0, upper: 0x03B0 }, // ΰ (no uppercase)
+    { lower: 0x03B0, upper: 0x03B0, }, // ΰ (no uppercase)
     // Greek final sigma
-    { lower: 0x03C2, upper: 0x03A3 }, // ς ↔ Σ
+    { lower: 0x03C2, upper: 0x03A3, }, // ς ↔ Σ
     // Greek small letter omega
-    { lower: 0x03C9, upper: 0x03A9 }, // ω ↔ Ω
-    { lower: 0x03C9, upper: 0x2126 }, // ω ↔ Ω (Ohm sign)
+    { lower: 0x03C9, upper: 0x03A9, }, // ω ↔ Ω
+    { lower: 0x03C9, upper: 0x2126, }, // ω ↔ Ω (Ohm sign)
   ]
 }
 
 ///|
 /// Check if a code point has special case folding behavior
-pub fn has_special_case_folding(cp : Int) -> Bool {
+pub fn has_special_case_folding(cp : Int32) -> Bool {
   match cp {
     0x00DF | 0x1E9E => true // ß, ẞ
     0x0073 | 0x017F => true // s, ſ
@@ -220,7 +220,7 @@ pub fn has_special_case_folding(cp : Int) -> Bool {
 
 ///|
 /// Map escape character to its meaning
-pub fn escape_char_value(c : Char) -> Int? {
+pub fn escape_char_value(c : Char) -> Int32? {
   match c {
     'n' => Some(0x0A) // newline
     'r' => Some(0x0D) // carriage return
@@ -272,31 +272,31 @@ pub fn is_safe_in_char_class(c : Char) -> Bool {
 
 ///|
 /// Check if code point is in the BMP (Basic Multilingual Plane)
-pub fn is_bmp(cp : Int) -> Bool {
+pub fn is_bmp(cp : Int32) -> Bool {
   cp >= 0 && cp <= 0xFFFF
 }
 
 ///|
 /// Check if code point is a surrogate
-pub fn is_surrogate(cp : Int) -> Bool {
+pub fn is_surrogate(cp : Int32) -> Bool {
   cp >= 0xD800 && cp <= 0xDFFF
 }
 
 ///|
 /// Check if code point is a high surrogate
-pub fn is_high_surrogate(cp : Int) -> Bool {
+pub fn is_high_surrogate(cp : Int32) -> Bool {
   cp >= 0xD800 && cp <= 0xDBFF
 }
 
 ///|
 /// Check if code point is a low surrogate
-pub fn is_low_surrogate(cp : Int) -> Bool {
+pub fn is_low_surrogate(cp : Int32) -> Bool {
   cp >= 0xDC00 && cp <= 0xDFFF
 }
 
 ///|
 /// Convert code point to UTF-16 surrogate pair if needed
-pub fn to_utf16(cp : Int) -> (Int, Int?) {
+pub fn to_utf16(cp : Int32) -> (Int32, Int32?) {
   if cp <= 0xFFFF {
     (cp, None)
   } else {
@@ -309,7 +309,7 @@ pub fn to_utf16(cp : Int) -> (Int, Int?) {
 
 ///|
 /// Format code point as hex escape (\xNN or \u{NNNN})
-pub fn format_code_point(cp : Int) -> String {
+pub fn format_code_point(cp : Int32) -> String {
   if cp <= 0xFF {
     let hex = cp.to_string() // TODO: proper hex formatting
     "\\x\{hex}"

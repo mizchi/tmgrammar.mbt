@@ -28,13 +28,13 @@ pub struct Options {
 ///|
 /// Default options
 pub fn Options::default() -> Options {
-  { flags: "", target: ES2024, tm_grammar: false }
+  { flags: "", target: ES2024, tm_grammar: false, }
 }
 
 ///|
 /// Parse/conversion error
 pub enum ParseError {
-  SyntaxError(String, Int) // message, position
+  SyntaxError(String, Int32) // message, position
   TransformError(String)
   UnsupportedFeature(String)
 }
@@ -50,9 +50,9 @@ pub(all) enum TokenKind {
   Char_(Char) // renamed to avoid conflict with Char type
   // Escaped sequences
   EscapeChar(Char) // \n, \t, etc.
-  EscapeHex(Int) // \xNN
-  EscapeUnicode(Int) // \uNNNN, \u{NNNN}
-  EscapeOctal(Int) // \NNN
+  EscapeHex(Int32) // \xNN
+  EscapeUnicode(Int32) // \uNNNN, \u{NNNN}
+  EscapeOctal(Int32) // \NNN
   EscapeControl(Char) // \cX
   // Character classes
   CharClassStart // [
@@ -92,17 +92,17 @@ pub(all) enum TokenKind {
   ConditionalStart // (?(
   DefineStart // (?(DEFINE)
   // Backreferences
-  BackrefNumber(Int) // \1, \2, etc.
+  BackrefNumber(Int32) // \1, \2, etc.
   BackrefName(String) // \k<name>
   // Subroutines
-  SubroutineNumber(Int) // \g<1>
+  SubroutineNumber(Int32) // \g<1>
   SubroutineName(String) // \g<name>
   SubroutineRecursion // \g<0>, (?R)
   // Quantifiers
   ZeroOrMore // *
   OneOrMore // +
   ZeroOrOne // ?
-  QuantifierRange(Int, Int?) // {n,m}
+  QuantifierRange(Int32, Int32?) // {n,m}
   Possessive // + after quantifier
   Lazy // ? after quantifier
   // Anchors
@@ -129,8 +129,8 @@ pub(all) enum TokenKind {
 /// Token with position
 pub struct Token {
   kind : TokenKind
-  start : Int
-  end : Int
+  start : Int32
+  end : Int32
 }
 
 // ============================================
@@ -182,7 +182,7 @@ pub enum Node {
   Group(GroupKind, Array[Node])
   // Characters
   Character(Char)
-  CharacterEscape(Int) // Unicode code point
+  CharacterEscape(Int32) // Unicode code point
   // Character classes
   CharacterClass(Bool, Array[CharacterClassElement]) // negated, elements
   CharacterSet(CharacterSetKind)
@@ -217,9 +217,9 @@ pub enum GroupKind {
 /// Character class element
 pub enum CharacterClassElement {
   Single(Char)
-  SingleEscape(Int) // Code point
+  SingleEscape(Int32) // Code point
   Range(Char, Char)
-  RangeEscape(Int, Int) // Code points
+  RangeEscape(Int32, Int32) // Code points
   Nested(Bool, Array[CharacterClassElement]) // negated, elements
   CharacterSet(CharacterSetKind)
   UnicodeProperty(String, String, Bool)
@@ -245,8 +245,8 @@ pub enum CharacterSetKind {
 ///|
 /// Quantifier specification
 pub struct Quantifier {
-  min : Int
-  max : Int? // None = unbounded
+  min : Int32
+  max : Int32? // None = unbounded
   greedy : Bool
   possessive : Bool
 }
@@ -254,17 +254,17 @@ pub struct Quantifier {
 ///|
 /// Backreference kinds
 pub enum BackreferenceKind {
-  Number(Int)
+  Number(Int32)
   Name(String)
-  Relative(Int) // \k<-1>
+  Relative(Int32) // \k<-1>
 }
 
 ///|
 /// Subroutine/recursion kinds
 pub enum SubroutineKind {
-  Number(Int)
+  Number(Int32)
   Name(String)
-  Relative(Int)
+  Relative(Int32)
   Recursion // \g<0> or (?R)
 }
 
@@ -309,7 +309,7 @@ pub fn Node::char(c : Char) -> Node {
 
 ///|
 /// Create a character escape node
-pub fn Node::char_escape(cp : Int) -> Node {
+pub fn Node::char_escape(cp : Int32) -> Node {
   CharacterEscape(cp)
 }
 
@@ -353,29 +353,29 @@ pub fn Node::atomic_group(nodes : Array[Node]) -> Node {
 /// Create a quantified node
 pub fn Node::quantify(
   node : Node,
-  min : Int,
-  max : Int?,
-  greedy? : Bool = true,
-  possessive? : Bool = false,
+  min : Int32,
+  max : Int32?,
+  greedy~ : Bool = true,
+  possessive~ : Bool = false,
 ) -> Node {
-  Quantified(node, { min, max, greedy, possessive })
+  Quantified(node, { min, max, greedy, possessive, })
 }
 
 ///|
 /// Create a zero-or-more quantifier
-pub fn Node::zero_or_more(node : Node, greedy? : Bool = true) -> Node {
+pub fn Node::zero_or_more(node : Node, greedy~ : Bool = true) -> Node {
   Node::quantify(node, 0, None, greedy~)
 }
 
 ///|
 /// Create a one-or-more quantifier
-pub fn Node::one_or_more(node : Node, greedy? : Bool = true) -> Node {
+pub fn Node::one_or_more(node : Node, greedy~ : Bool = true) -> Node {
   Node::quantify(node, 1, None, greedy~)
 }
 
 ///|
 /// Create a zero-or-one quantifier
-pub fn Node::optional(node : Node, greedy? : Bool = true) -> Node {
+pub fn Node::optional(node : Node, greedy~ : Bool = true) -> Node {
   Node::quantify(node, 0, Some(1), greedy~)
 }
 

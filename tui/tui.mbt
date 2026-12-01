@@ -32,8 +32,8 @@ pub(all) enum AnsiColor {
   BrightMagenta
   BrightCyan
   BrightWhite
-  Rgb(Int, Int, Int)
-  Color256(Int)
+  Rgb(Int32, Int32, Int32)
+  Color256(Int32)
   Default
 }
 
@@ -124,7 +124,7 @@ pub fn TermColor::new(
   bg? : AnsiColor,
   style? : AnsiStyle,
 ) -> TermColor {
-  { fg, bg, style }
+  { fg, bg, style, }
 }
 
 ///|
@@ -136,7 +136,7 @@ pub struct TermThemeRule {
 
 ///|
 pub fn TermThemeRule::new(scope : String, color : TermColor) -> TermThemeRule {
-  { scope, color }
+  { scope, color, }
 }
 
 ///|
@@ -151,11 +151,11 @@ pub struct TermTheme {
 ///|
 pub fn TermTheme::new(
   name : String,
-  default_fg? : AnsiColor = White,
-  default_bg? : AnsiColor = Default,
-  rules? : Array[TermThemeRule] = [],
+  default_fg~ : AnsiColor = White,
+  default_bg~ : AnsiColor = Default,
+  rules~ : Array[TermThemeRule] = [],
 ) -> TermTheme {
-  { name, default_fg, default_bg, rules }
+  { name, default_fg, default_bg, rules, }
 }
 
 ///|
@@ -193,9 +193,9 @@ pub struct TermToken {
 ///|
 pub fn TermToken::new(
   content : String,
-  scopes? : Array[String] = [],
+  scopes~ : Array[String] = [],
 ) -> TermToken {
-  { content, scopes }
+  { content, scopes, }
 }
 
 ///|
@@ -219,11 +219,11 @@ pub struct TermRenderOptions {
 
 ///|
 pub fn TermRenderOptions::new(
-  line_numbers? : Bool = false,
-  line_number_fg? : AnsiColor = BrightBlack,
-  line_number_separator? : String = " │ ",
+  line_numbers~ : Bool = false,
+  line_number_fg~ : AnsiColor = BrightBlack,
+  line_number_separator~ : String = " │ ",
 ) -> TermRenderOptions {
-  { line_numbers, line_number_fg, line_number_separator }
+  { line_numbers, line_number_fg, line_number_separator, }
 }
 
 ///|
@@ -236,7 +236,7 @@ pub fn TermRenderOptions::default() -> TermRenderOptions {
 pub fn render_to_ansi(
   lines : Array[TermLine],
   theme : TermTheme,
-  options? : TermRenderOptions = TermRenderOptions::default(),
+  options~ : TermRenderOptions = TermRenderOptions::default(),
 ) -> String {
   let buf = StringBuilder::new()
   let line_count = lines.length()

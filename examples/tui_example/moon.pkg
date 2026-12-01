@@ -1,0 +1,7 @@
+import {
+  "mizchi/tmgrammar/tui",
+}
+
+options(
+  "is-main": true,
+)

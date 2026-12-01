@@ -15,8 +15,8 @@
 /// - Err(String) if parsing fails
 pub fn to_regexp_details(
   pattern : String,
-  flags? : String = "",
-  target? : Target = ES2024,
+  flags~ : String = "",
+  target~ : Target = ES2024,
 ) -> Result[RegExpDetails, String] {
   match parse(pattern, flags) {
     Err(e) => Err(e)
@@ -31,8 +31,8 @@ pub fn to_regexp_details(
 /// For full control, use to_regexp_details instead.
 pub fn to_pattern(
   pattern : String,
-  flags? : String = "",
-  target? : Target = ES2024,
+  flags~ : String = "",
+  target~ : Target = ES2024,
 ) -> Result[String, String] {
   match to_regexp_details(pattern, flags~, target~) {
     Err(e) => Err(e)

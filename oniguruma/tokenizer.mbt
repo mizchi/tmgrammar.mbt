@@ -5,14 +5,14 @@
 /// Tokenizer state
 priv struct Tokenizer {
   source : String
-  mut pos : Int
+  mut pos : Int32
   tokens : Array[Token]
 }
 
 ///|
 /// Create a new tokenizer
 fn Tokenizer::new(source : String) -> Tokenizer {
-  { source, pos: 0, tokens: [] }
+  { source, pos: 0, tokens: [], }
 }
 
 ///|
@@ -62,14 +62,14 @@ fn Tokenizer::matches(self : Tokenizer, s : String) -> Bool {
 fn Tokenizer::add_token(
   self : Tokenizer,
   kind : TokenKind,
-  start : Int,
+  start : Int32,
 ) -> Unit {
-  self.tokens.push({ kind, start, end: self.pos })
+  self.tokens.push({ kind, start, end: self.pos, })
 }
 
 ///|
 /// Parse a hex digit
-fn hex_digit_value(c : Char) -> Int? {
+fn hex_digit_value(c : Char) -> Int32? {
   match c {
     '0' => Some(0)
     '1' => Some(1)
@@ -219,7 +219,6 @@ fn Tokenizer::parse_escape(self : Tokenizer) -> Result[TokenKind, String] {
               Some(d) if is_digit(d) => {
                 num = num * 10 + (d.to_int() - '0'.to_int())
                 let _ = self.advance()
-
               }
               _ => break
             }
@@ -438,7 +437,6 @@ fn Tokenizer::parse_group_start(self : Tokenizer) -> Result[TokenKind, String] {
                 f == '-' => {
                 flags = flags + f.to_string()
                 let _ = self.advance()
-
               }
               _ => break
             }
@@ -545,12 +543,11 @@ pub fn tokenize(source : String) -> Result[Array[Token], String] {
                     Some(d) if is_digit(d) => {
                       min = min * 10 + (d.to_int() - '0'.to_int())
                       let _ = tokenizer.advance()
-
                     }
                     _ => break
                   }
                 }
-                let mut max : Int? = None
+                let mut max : Int32? = None
                 // Check for comma
                 if tokenizer.peek() == Some(',') {
                   let _ = tokenizer.advance()
@@ -563,7 +560,6 @@ pub fn tokenize(source : String) -> Result[Array[Token], String] {
                         max_val = max_val * 10 + (d.to_int() - '0'.to_int())
                         has_max = true
                         let _ = tokenizer.advance()
-
                       }
                       _ => break
                     }
