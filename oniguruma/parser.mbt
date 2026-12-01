@@ -5,14 +5,14 @@
 /// Parser state
 priv struct Parser {
   tokens : Array[Token]
-  mut pos : Int
+  mut pos : Int32
   captures : Array[String?] // name for each capture group
 }
 
 ///|
 /// Create a new parser
 fn Parser::new(tokens : Array[Token]) -> Parser {
-  { tokens, pos: 0, captures: [] }
+  { tokens, pos: 0, captures: [], }
 }
 
 ///|
@@ -143,7 +143,7 @@ pub fn parse(pattern : String, flags : String) -> Result[Regex, String] {
         Err(e) => Err(e)
         Ok(node) => {
           let parsed_flags = parse_flags(flags)
-          Ok({ pattern: node, flags: parsed_flags })
+          Ok({ pattern: node, flags: parsed_flags, })
         }
       }
     }
@@ -223,22 +223,22 @@ fn Parser::parse_term(self : Parser) -> Result[Node, String] {
         ZeroOrMore => {
           let _ = self.advance()
           let (greedy, possessive) = self.parse_quantifier_modifier()
-          Ok(Quantified(atom, { min: 0, max: None, greedy, possessive }))
+          Ok(Quantified(atom, { min: 0, max: None, greedy, possessive, }))
         }
         OneOrMore => {
           let _ = self.advance()
           let (greedy, possessive) = self.parse_quantifier_modifier()
-          Ok(Quantified(atom, { min: 1, max: None, greedy, possessive }))
+          Ok(Quantified(atom, { min: 1, max: None, greedy, possessive, }))
         }
         ZeroOrOne => {
           let _ = self.advance()
           let (greedy, possessive) = self.parse_quantifier_modifier()
-          Ok(Quantified(atom, { min: 0, max: Some(1), greedy, possessive }))
+          Ok(Quantified(atom, { min: 0, max: Some(1), greedy, possessive, }))
         }
         QuantifierRange(min, max) => {
           let _ = self.advance()
           let (greedy, possessive) = self.parse_quantifier_modifier()
-          Ok(Quantified(atom, { min, max, greedy, possessive }))
+          Ok(Quantified(atom, { min, max, greedy, possessive, }))
         }
         _ => Ok(atom)
       }
@@ -405,7 +405,6 @@ fn Parser::parse_atom(self : Parser) -> Result[Node, String] {
             // Try to find closing paren
             while not(self.at_end()) && not(self.match_group_end()) {
               let _ = self.advance()
-
             }
           }
           Ok(Group(NonCapturing, [content]))

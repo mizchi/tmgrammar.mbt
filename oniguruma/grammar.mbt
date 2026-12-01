@@ -17,11 +17,11 @@ pub struct GrammarRule {
   /// Content scope name
   content_name : String?
   /// Capture scopes for match/begin/end
-  captures : Array[(Int, String)]
+  captures : Array[(Int32, String)]
   /// Begin captures
-  begin_captures : Array[(Int, String)]
+  begin_captures : Array[(Int32, String)]
   /// End captures
-  end_captures : Array[(Int, String)]
+  end_captures : Array[(Int32, String)]
   /// Nested patterns
   patterns : Array[GrammarRule]
   /// Include reference (e.g., "#identifier", "$self")
@@ -49,7 +49,7 @@ pub fn GrammarRule::new() -> GrammarRule {
 ///|
 /// Create a simple match rule
 pub fn GrammarRule::simple(pat : String, name? : String) -> GrammarRule {
-  { ..GrammarRule::new(), pattern: Some(pat), name }
+  { ..GrammarRule::new(), pattern: Some(pat), name, }
 }
 
 ///|
@@ -59,7 +59,7 @@ pub fn GrammarRule::begin_end(
   end : String,
   name? : String,
   content_name? : String,
-  patterns? : Array[GrammarRule] = [],
+  patterns~ : Array[GrammarRule] = [],
 ) -> GrammarRule {
   {
     ..GrammarRule::new(),
@@ -74,7 +74,7 @@ pub fn GrammarRule::begin_end(
 ///|
 /// Create an include rule
 pub fn GrammarRule::include_ref(reference : String) -> GrammarRule {
-  { ..GrammarRule::new(), include_: Some(reference) }
+  { ..GrammarRule::new(), include_: Some(reference), }
 }
 
 ///|
@@ -96,11 +96,11 @@ pub struct Grammar {
 /// Create a new grammar
 pub fn Grammar::new(
   scope_name : String,
-  name? : String = "",
-  file_types? : Array[String] = [],
-  patterns? : Array[GrammarRule] = [],
+  name~ : String = "",
+  file_types~ : Array[String] = [],
+  patterns~ : Array[GrammarRule] = [],
 ) -> Grammar {
-  { scope_name, name, file_types, patterns, repository: {} }
+  { scope_name, name, file_types, patterns, repository: {}, }
 }
 
 ///|
@@ -112,7 +112,7 @@ pub fn Grammar::with_repository(
 ) -> Grammar {
   let repo = self.repository
   repo[name] = rule
-  { ..self, repository: repo }
+  { ..self, repository: repo, }
 }
 
 ///|
@@ -121,19 +121,19 @@ pub struct CompiledGrammar {
   /// Original grammar
   grammar : Grammar
   /// Pre-compiled patterns (pattern index -> JS pattern)
-  compiled_patterns : Map[Int, String]
+  compiled_patterns : Map[Int32, String]
   /// Errors encountered during compilation
-  errors : Array[(Int, String)]
+  errors : Array[(Int32, String)]
 }
 
 ///|
 /// Compile a grammar by converting all patterns to JS RegExp
 pub fn Grammar::compile(
   self : Grammar,
-  target? : Target = ES2024,
+  target~ : Target = ES2024,
 ) -> CompiledGrammar {
-  let compiled : Map[Int, String] = {}
-  let errors : Array[(Int, String)] = []
+  let compiled : Map[Int32, String] = {}
+  let errors : Array[(Int32, String)] = []
   let mut index = 0
 
   // Helper to compile a single pattern
@@ -169,7 +169,7 @@ pub fn Grammar::compile(
   for entry in self.repository {
     compile_rule(entry.1)
   }
-  { grammar: self, compiled_patterns: compiled, errors }
+  { grammar: self, compiled_patterns: compiled, errors, }
 }
 
 ///|
@@ -211,8 +211,8 @@ pub fn Grammar::all_patterns(self : Grammar) -> Array[String] {
 /// Grammar plugin interface - implement this to create a grammar plugin
 pub trait GrammarPlugin {
   /// Get the grammar definition
-  grammar(Self) -> Grammar
+  fn grammar(Self) -> Grammar
 
   /// Get the scope name
-  scope_name(Self) -> String
+  fn scope_name(Self) -> String
 }

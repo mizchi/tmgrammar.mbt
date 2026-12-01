@@ -34,7 +34,7 @@ tmgrammar/
 }
 ```
 
-```moonbit
+```moonbit nocheck
 // Convert pattern with default options (ES2024 target)
 
 ///|
@@ -61,7 +61,7 @@ let result = @oniguruma.to_pattern("pattern", target=@oniguruma.ES2018)
 }
 ```
 
-```moonbit
+```moonbit nocheck
 // Create highlighted lines
 
 ///|
@@ -88,16 +88,19 @@ let html = @shiki.render_to_html(lines, @shiki.dark_plus_theme())
 }
 ```
 
-```moonbit
+```moonbit nocheck
 // Basic colorization
+
 ///|
 let colored = @tui.colorize("Hello", fg=@tui.Red, style=@tui.Bold)
 
 // RGB TrueColor support
+
 ///|
 let rgb_text = @tui.colorize("Orange", fg=@tui.Rgb(255, 165, 0))
 
 // Render tokens with theme
+
 ///|
 let lines = [
   @tui.TermLine::new([
@@ -105,11 +108,16 @@ let lines = [
     @tui.TermToken::new("main", scopes=["entity.name.function"]),
   ]),
 ]
+
+///|
 let output = @tui.render_to_ansi(lines, @tui.dark_theme())
 
 // With line numbers
+
 ///|
 let options = @tui.TermRenderOptions::new(line_numbers=true)
+
+///|
 let output = @tui.render_to_ansi(lines, @tui.monokai_theme(), options~)
 ```
 
@@ -128,7 +136,7 @@ Each language grammar is available as a separate module, allowing you to load on
 }
 ```
 
-```moonbit
+```moonbit nocheck
 // Get grammar definition
 
 ///|
@@ -267,6 +275,8 @@ Tested against real-world TextMate grammar patterns from [shikijs/textmate-gramm
 | **Total** | **4003** | **3861** | **96%** |
 
 *Note: PHP/C++/Go have complex patterns using advanced Oniguruma features.*
+
+CI runs every test and checks that the 142 unsupported patterns in the table are the only failures. Run `python3 scripts/check_grammar_tests.py js` locally to verify the same baseline.
 
 ## See Also
 

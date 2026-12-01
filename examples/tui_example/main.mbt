@@ -1,5 +1,5 @@
-///| TUI Example - demonstrates ANSI terminal highlighting
-
+///|
+/// TUI Example - demonstrates ANSI terminal highlighting
 fn main {
   println("=== TUI Module Demo ===\n")
 
@@ -32,7 +32,14 @@ fn main {
   println("--- Combined Styles ---")
   println(@tui.colorize("Bold Red", fg=@tui.Red, style=@tui.Bold))
   println(@tui.colorize("Italic Green", fg=@tui.Green, style=@tui.Italic))
-  println(@tui.colorize("Bold Blue on Yellow", fg=@tui.Blue, bg=@tui.Yellow, style=@tui.Bold))
+  println(
+    @tui.colorize(
+      "Bold Blue on Yellow",
+      fg=@tui.Blue,
+      bg=@tui.Yellow,
+      style=@tui.Bold,
+    ),
+  )
   println("")
 
   // RGB colors (TrueColor - requires terminal support)
@@ -75,6 +82,7 @@ fn main {
   println("=== Demo Complete ===")
 }
 
+///|
 fn create_sample_tokens() -> Array[@tui.TermLine] {
   [
     @tui.TermLine::new([
@@ -101,12 +109,11 @@ fn create_sample_tokens() -> Array[@tui.TermLine] {
       @tui.TermToken::new(" = ", scopes=["punctuation"]),
       @tui.TermToken::new("\"Hello, World!\"", scopes=["string"]),
     ]),
-    @tui.TermLine::new([
-      @tui.TermToken::new("}", scopes=["punctuation"]),
-    ]),
+    @tui.TermLine::new([@tui.TermToken::new("}", scopes=["punctuation"])]),
   ]
 }
 
+///|
 fn create_multiline_code() -> Array[@tui.TermLine] {
   [
     @tui.TermLine::new([
@@ -134,9 +141,7 @@ fn create_multiline_code() -> Array[@tui.TermLine] {
       @tui.TermToken::new("return ", scopes=["keyword.control"]),
       @tui.TermToken::new("n", scopes=["variable"]),
     ]),
-    @tui.TermLine::new([
-      @tui.TermToken::new("  }", scopes=["punctuation"]),
-    ]),
+    @tui.TermLine::new([@tui.TermToken::new("  }", scopes=["punctuation"])]),
     @tui.TermLine::new([
       @tui.TermToken::new("  ", scopes=[]),
       @tui.TermToken::new("fibonacci", scopes=["support.function"]),
@@ -152,8 +157,6 @@ fn create_multiline_code() -> Array[@tui.TermLine] {
       @tui.TermToken::new("2", scopes=["constant.numeric"]),
       @tui.TermToken::new(")", scopes=["punctuation"]),
     ]),
-    @tui.TermLine::new([
-      @tui.TermToken::new("}", scopes=["punctuation"]),
-    ]),
+    @tui.TermLine::new([@tui.TermToken::new("}", scopes=["punctuation"])]),
   ]
 }

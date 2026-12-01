@@ -380,6 +380,6 @@ pub fn all_patterns() -> Array[String] {
 
 ///|
 /// Number of patterns in this grammar
-pub fn pattern_count() -> Int {
+pub fn pattern_count() -> Int32 {
   123
 }

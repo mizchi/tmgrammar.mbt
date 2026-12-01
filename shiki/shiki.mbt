@@ -13,9 +13,9 @@ pub struct HighlightToken {
 ///|
 pub fn HighlightToken::new(
   content : String,
-  scopes? : Array[String] = [],
+  scopes~ : Array[String] = [],
 ) -> HighlightToken {
-  { content, scopes }
+  { content, scopes, }
 }
 
 ///|
@@ -46,7 +46,7 @@ pub fn ThemeColor::new(
   background? : String,
   font_style? : String,
 ) -> ThemeColor {
-  { foreground, background, font_style }
+  { foreground, background, font_style, }
 }
 
 ///|
@@ -60,7 +60,7 @@ pub struct ThemeRule {
 
 ///|
 pub fn ThemeRule::new(scope : String, color : ThemeColor) -> ThemeRule {
-  { scope, color }
+  { scope, color, }
 }
 
 ///|
@@ -79,11 +79,11 @@ pub struct Theme {
 ///|
 pub fn Theme::new(
   name : String,
-  foreground? : String = "#D4D4D4",
-  background? : String = "#1E1E1E",
-  rules? : Array[ThemeRule] = [],
+  foreground~ : String = "#D4D4D4",
+  background~ : String = "#1E1E1E",
+  rules~ : Array[ThemeRule] = [],
 ) -> Theme {
-  { name, foreground, background, rules }
+  { name, foreground, background, rules, }
 }
 
 ///|
@@ -123,12 +123,12 @@ pub struct RenderOptions {
 
 ///|
 pub fn RenderOptions::new(
-  line_numbers? : Bool = false,
+  line_numbers~ : Bool = false,
   pre_class? : String,
   code_class? : String,
   language? : String,
 ) -> RenderOptions {
-  { line_numbers, pre_class, code_class, language }
+  { line_numbers, pre_class, code_class, language, }
 }
 
 ///|
@@ -142,7 +142,7 @@ pub fn RenderOptions::default() -> RenderOptions {
 pub fn render_to_html(
   lines : Array[HighlightedLine],
   theme : Theme,
-  options? : RenderOptions = RenderOptions::default(),
+  options~ : RenderOptions = RenderOptions::default(),
 ) -> String {
   let buf = StringBuilder::new()
 
